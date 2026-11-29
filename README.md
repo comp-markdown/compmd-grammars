@@ -36,7 +36,13 @@ npm. The version is written in `tree-sitter/package.json`, `tree-sitter/Cargo.to
 and `lezer/package.json`, in one commit; the release workflow ([`release.yml`](.github/workflows/release.yml)) fails
 when one differs from the tag. A change to `syntax/` moves both.
 
-The workflow runs CI's checks, packs both packages and stages them on npm with trusted publishing, for the maintainer to
+`tree-sitter-compmd`'s npm package holds a prebuilt Node binding for macOS, Linux and Windows, on x64 and arm64
+(`pnpm --dir tree-sitter run build:prebuild`, prebuildify with N-API), which it loads without compiling: npm no longer
+runs an install script unless the user allows it. It holds the three grammars' WebAssembly builds too
+(`compmd/tree-sitter-compmd.wasm`, `compmd-inline/tree-sitter-compmd_inline.wasm`, `cel/tree-sitter-cel.wasm`), for
+`web-tree-sitter`.
+
+The workflow runs CI's checks, builds the prebuilds on a runner per platform, packs both packages and stages them on npm with trusted publishing, for the maintainer to
 approve on npmjs.com; then the crate waits in the environment `crates-io` for the maintainer's approval on GitHub, and
 is published with crates.io's trusted publishing. No token is stored. Started by hand on a branch
 (`gh workflow run release.yml --ref <branch>`), it is a dry run: the same checks and packing, nothing published.
