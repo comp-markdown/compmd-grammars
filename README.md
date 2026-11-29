@@ -28,6 +28,25 @@ CI runs them all, with comp-markdown/compmd at the release [`tests/compmd-versio
 also checks that the grammars mark the same lines as malformed component lines. A change to `syntax/` is followed by
 `pnpm --dir lezer run generate`.
 
+## Releases
+
+One tag, `v<version>`, releases both grammars at one version: `tree-sitter-compmd` on npm and crates.io (the three
+tree-sitter grammars, `compmd`, `compmd-inline` and `cel`, with their queries and bindings) and `@compmd/lezer` on
+npm. The version is written in `tree-sitter/package.json`, `tree-sitter/Cargo.toml`, `tree-sitter/tree-sitter.json`
+and `lezer/package.json`, in one commit; the release workflow ([`release.yml`](.github/workflows/release.yml)) fails
+when one differs from the tag. A change to `syntax/` moves both.
+
+The workflow runs CI's checks, packs both packages and stages them on npm with trusted publishing, for the maintainer to
+approve on npmjs.com; then the crate waits in the environment `crates-io` for the maintainer's approval on GitHub, and
+is published with crates.io's trusted publishing. No token is stored. Started by hand on a branch
+(`gh workflow run release.yml --ref <branch>`), it is a dry run: the same checks and packing, nothing published.
+
+Before the first release, the maintainer:
+
+1. creates the packages, from a checkout of `comp-markdown/compmd`: `cargo make release-placeholders tree-sitter-compmd @compmd/lezer` publishes a `0.0.0` placeholder of each, sets the npm packages' trusted publishers to this repository's `release.yml` (staging only), and says how to set the crate's on crates.io;
+2. creates the environment `crates-io` in this repository's settings, with the maintainer as its required reviewer;
+3. pushes the tag within 2 days, before the new trusted publishers expire, and deprecates the npm placeholders and yanks the crate's once the first versions are out.
+
 ## License
 
 MIT

@@ -1,0 +1,152 @@
+# A release of the grammars (README, *Releases*): a tag v<version> runs CI's checks, then stages tree-sitter-compmd and
+# @compmd/lezer on npm with trusted publishing, for the author to approve: GitHub proves to npm which repository and
+# workflow publishes, so no npm token is stored, and each version carries its provenance. Then, once the author
+# approves it, it publishes the crate tree-sitter-compmd on crates.io the same way. Both grammars are released
+# together, at one version.
+#
+# The packing runs the grammars' build and their dependencies' scripts, so it has no `id-token`: it uploads the packed
+# tarballs, and a job of a few steps, with no checkout, no install and no cache, downloads them and stages them.
+#
+# Started by hand on a branch (`gh workflow run release.yml`), it is a dry run: the same checks and packing, then
+# `npm publish --dry-run` for each tarball, with no tag and no crate published.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One release at a time, and none cut off halfway.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  pack:
+    needs: ci
+    runs-on: ubuntu-24.04
+    outputs:
+      node: ${{ steps.versions.outputs.node }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Versions (package.json's devEngines)
+        id: versions
+        run: |
+          echo "pnpm=$(jq -r .devEngines.packageManager.version package.json)" >> "$GITHUB_OUTPUT"
+          echo "node=$(jq -r .devEngines.runtime.version package.json)" >> "$GITHUB_OUTPUT"
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: ${{ steps.versions.outputs.pnpm }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ steps.versions.outputs.node }}
+      - run: pnpm install --frozen-lockfile
+      # A tag's version, or, in a dry run, tree-sitter's: every package and the crate must have it.
+      - name: Every package's version is the release's
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="$(jq -r .version tree-sitter/package.json)"
+          fi
+          check() {
+            if [ "$2" != "$version" ]; then
+              echo "::error::$1 is $2, the release $version"
+              exit 1
+            fi
+          }
+          check tree-sitter/package.json "$(jq -r .version tree-sitter/package.json)"
+          check tree-sitter/tree-sitter.json "$(jq -r .metadata.version tree-sitter/tree-sitter.json)"
+          check lezer/package.json "$(jq -r .version lezer/package.json)"
+          check tree-sitter/Cargo.toml "$(cargo pkgid --manifest-path tree-sitter/Cargo.toml | sed 's/.*@//')"
+      # The crate packaged and built as crates.io will have it, so a package cargo refuses stops the release before
+      # anything is published.
+      - run: cargo package --locked --manifest-path tree-sitter/Cargo.toml
+      - run: pnpm --dir lezer build
+      # `order` lists the tarballs in the order they are staged in.
+      - name: Pack
+        run: |
+          mkdir -p "$RUNNER_TEMP/packages"
+          for package in tree-sitter lezer; do
+            pnpm --dir "$package" pack --pack-destination "$RUNNER_TEMP/packages" --json | jq -r '.filename | split("/") | last' >> "$RUNNER_TEMP/packages/order"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages
+          path: ${{ runner.temp }}/packages
+          if-no-files-found: error
+          retention-days: 7
+
+  # Only this job can prove to npm that it is this workflow: it runs nothing of the repository's or its dependencies'.
+  stage:
+    needs: pack
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      # Trusted publishing and provenance.
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: ${{ runner.temp }}/packages
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ needs.pack.outputs.node }}
+      # Trusted publishing needs npm 11.5.1 or newer, staged publishing 11.15.0.
+      - run: npm install --global npm@11.21.1
+      # Each is staged: it is installable once the author approves it on npmjs.com, with two-factor authentication. A
+      # version npm has already is left as it is, so a release that failed halfway can run again.
+      - name: Stage
+        working-directory: ${{ runner.temp }}/packages
+        run: |
+          while read -r tarball; do
+            name="$(tar -xzOf "$tarball" package/package.json | jq -r .name)"
+            version="$(tar -xzOf "$tarball" package/package.json | jq -r .version)"
+            # npm prints the version when it has it, and nothing, or an error, when it doesn't.
+            published="$(npm view "$name@$version" version 2> /dev/null || true)"
+            if [ "$published" = "$version" ]; then
+              echo "$name@$version is on npm already"
+            elif [ "$GITHUB_REF_TYPE" = tag ]; then
+              npm stage publish "$tarball" --access public
+            else
+              npm publish "$tarball" --access public --dry-run
+            fi
+          done < order
+
+  # The crate, once the release's checks passed and its npm packages are staged. crates.io has no staging, and a
+  # published version can only be yanked, so the job waits in the environment `crates-io` for its required reviewer,
+  # the author, to approve it on GitHub; the crate's trusted publisher on crates.io names this workflow and that
+  # environment, so nothing else can publish it. A dry run has none.
+  crate:
+    needs: stage
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    environment: crates-io
+    permissions:
+      contents: read
+      # Trusted publishing.
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # A token for this job alone, which the action revokes when the job ends.
+      - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+        id: auth
+      # Skipped when crates.io has the version, so a release that failed halfway can run again.
+      - name: Publish
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: |
+          version="$(cargo pkgid --manifest-path tree-sitter/Cargo.toml | sed 's/.*@//')"
+          # The sparse index: a line of JSON per version, or "not found" before the first.
+          if curl --silent --fail "https://index.crates.io/tr/ee/tree-sitter-compmd" | jq -e --arg version "$version" 'select(.vers == $version)' > /dev/null; then
+            echo "tree-sitter-compmd@$version is on crates.io already"
+          else
+            cargo publish --locked --manifest-path tree-sitter/Cargo.toml
+          fi

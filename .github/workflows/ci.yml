@@ -1,7 +1,7 @@
 # CI: the generated parsers are what their grammars generate, the injection queries what syntax/injections.json says,
 # Lezer's copy of syntax/ is current, and every test passes: each grammar's corpus, the bindings', the Lezer grammar's,
 # the shared test set on tree-sitter and Lezer, and the spec's examples and the conformance set of comp-markdown/compmd
-# at the release tests/compmd-version names.
+# at the release tests/compmd-version names. The release workflow runs it first.
 name: CI
 
 on:
@@ -10,6 +10,7 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read

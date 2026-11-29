@@ -6,7 +6,7 @@
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "https://github.com/comp-markdown/compmd-grammars.git",
+    "url": "git+https://github.com/comp-markdown/compmd-grammars.git",
     "directory": "lezer"
   },
   "keywords": ["compmd", "lezer", "codemirror", "markdown"],
