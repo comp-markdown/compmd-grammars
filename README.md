@@ -33,7 +33,8 @@ also checks that the grammars mark the same lines as malformed component lines. 
 One tag, `v<version>`, releases both grammars at one version: `tree-sitter-compmd` on npm and crates.io (the three
 tree-sitter grammars, `compmd`, `compmd-inline` and `cel`, with their queries and bindings) and `@compmd/lezer` on
 npm. The version is written in `tree-sitter/package.json`, `tree-sitter/Cargo.toml`, `tree-sitter/tree-sitter.json`
-and `lezer/package.json`, in one commit; the release workflow ([`release.yml`](.github/workflows/release.yml)) fails
+and `lezer/package.json`, in one commit with the parsers generated again (`pnpm --dir tree-sitter run generate`:
+their metadata carries the version); the release workflow ([`release.yml`](.github/workflows/release.yml)) fails
 when one differs from the tag. A change to `syntax/` moves both.
 
 `tree-sitter-compmd`'s npm package holds a prebuilt Node binding for macOS, Linux and Windows, on x64 and arm64
