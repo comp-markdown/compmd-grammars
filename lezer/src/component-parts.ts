@@ -1,15 +1,33 @@
 // The parts component lines and inline components share: a param list, and a fallback `[…]`.
 
 import type { Element } from "@lezer/markdown";
+import { type CelNode, parseCel } from "./cel-parse.ts";
 import type { ElementContext } from "./context.ts";
 import { interpolationsIn } from "./interpolation.ts";
 import type { Scanned, Span } from "./params.ts";
 
-/** A span as an element, with its parts and, in a quoted string, its interpolations, in document order. */
+/** A node of a parsed CEL expression as an element, its offsets from `base`. */
+function celElement(cx: ElementContext, node: CelNode, base: number): Element {
+  const children = node.children.map((child) => celElement(cx, child, base));
+  return cx.elt(node.type, base + node.from, base + node.to, children);
+}
+
+/**
+ * What a span holds besides its parts: a quoted string's interpolations, or an expression's CEL nodes, parsed from
+ * the text between its parentheses (which are its parts, `ParamExpressionMark`s).
+ */
+function spanContent(cx: ElementContext, span: Span, text: string, base: number): Element[] {
+  if (span.type === "ParamString") return interpolationsIn(cx, text.slice(span.from, span.to), base + span.from);
+  if (span.type !== "ParamExpression") return [];
+  const from = span.from + 1;
+  const to = span.parts?.length === 2 ? span.to - 1 : span.to;
+  return parseCel(text.slice(from, to)).map((node) => celElement(cx, node, base + from));
+}
+
+/** A span as an element, with its parts and what it holds, in document order. */
 function spanElement(cx: ElementContext, span: Span, text: string, base: number): Element {
   const parts = (span.parts ?? []).map((part) => spanElement(cx, part, text, base));
-  const interpolations = span.type === "ParamString" ? interpolationsIn(cx, text.slice(span.from, span.to), base + span.from) : [];
-  const children = [...parts, ...interpolations].sort((a, b) => a.from - b.from);
+  const children = [...parts, ...spanContent(cx, span, text, base)].sort((a, b) => a.from - b.from);
   return cx.elt(span.type, base + span.from, base + span.to, children);
 }
 

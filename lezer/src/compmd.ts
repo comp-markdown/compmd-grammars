@@ -8,7 +8,7 @@ import { compmdHighlighting } from "./highlighting.ts";
 import { parseInlineComponent } from "./inline-component.ts";
 import { parseInterpolation } from "./interpolation.ts";
 import { endLeafAtMathBlock, parseInlineMath, parseMathBlock } from "./math.ts";
-import { COMPONENT_LINES, OTHER_BLOCKS, PARTS } from "./nodes.ts";
+import { CEL_NODES, COMPONENT_LINES, OTHER_BLOCKS, PARTS } from "./nodes.ts";
 import { parseWikiLink } from "./wiki-link.ts";
 
 /**
@@ -27,6 +27,7 @@ export const compmd: MarkdownConfig = {
   defineNodes: [
     ...[...COMPONENT_LINES, ...OTHER_BLOCKS].map((name) => ({ name, block: true })),
     ...PARTS,
+    ...CEL_NODES,
   ],
   props: [compmdHighlighting],
   parseBlock: [

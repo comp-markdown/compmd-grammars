@@ -10,6 +10,15 @@ import { compmd } from "@compmd/lezer";
 const language = markdown({ base: markdownLanguage, extensions: [compmd] });
 ```
 
+A text that is one expression, not a document (a formula), has a parser of its own:
+
+```ts
+import { Language, defineLanguageFacet } from "@codemirror/language";
+import { celParser } from "@compmd/lezer";
+
+const cel = new Language(defineLanguageFacet(), celParser);
+```
+
 ## What it parses
 
 | Construct | Nodes | Spec |
@@ -25,6 +34,10 @@ const language = markdown({ base: markdownLanguage, extensions: [compmd] });
 | Interpolation, `{{path}}`, in text, fallbacks and quoted params | `Interpolation`, `InterpolationExpression` | §8.1 |
 | Wiki links, `[[Target]]` and `[[Target\|label]]`, always | `WikiLink`, `WikiLinkTarget`, `WikiLinkLabel` | §2.3 |
 | Math: inline by Pandoc's rule, display on `$$` lines | `InlineMath`, `MathBlock` | §2.3 |
+| A CEL expression, in an expression param and in `celParser`'s tree: names, fields, calls, indexes, literals, lists, maps, operators and `?:` | `CelBinary`, `CelCall`, `CelMember`, … (`CEL_NODES`) | §8.2 |
+
+What is wrong or missing in an expression is a `CelInvalid` node, empty where something is missing, so an expression
+being typed always has a tree. In `celParser`'s tree, under its top node `CelText`, it is Lezer's error node.
 
 A component line is one block whose children are the line's parts; a container's content between its opener and its
 closer stays ordinary Markdown. Nothing inside a component line or an inline component is parsed as Markdown, except
@@ -46,7 +59,8 @@ It lives in [`compmd-grammars`](../README.md), beside the tree-sitter grammar, a
 ## Limits
 
 - **Interpolation in a link's destination** (`[x]({{s.url}})`) isn't parsed.
-- **CEL's triple-quoted, raw and bytes literals** inside an expression param aren't told apart from other strings.
+- **CEL comments** (`// …`) aren't parsed: an expression fits on one line (§8.2), and one would hide the param's `)`.
+- **A CEL expression's types** aren't the parser's: it parses any name, call or operator, and the processor checks them.
 - **`$$` inside a paragraph** isn't display math.
 - **A definition's body inside a list item or a block quote** isn't parsed again: its lines aren't the document's as
   they are.

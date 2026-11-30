@@ -62,6 +62,44 @@ export const PARTS = [
 ] as const;
 
 /**
+ * The nodes of a CEL expression (spec §8.2): in a tree of its own from `celParser`, and inside an expression param
+ * (`ParamExpression`). `CelInvalid` is what is wrong, or empty where something is missing.
+ */
+export const CEL_NODES = [
+  "CelConditional",
+  "CelBinary",
+  "CelUnary",
+  "CelMember",
+  "CelIndex",
+  "CelCall",
+  "CelArguments",
+  "CelParenthesized",
+  "CelList",
+  "CelMap",
+  "CelMapEntry",
+  "CelVariable",
+  "CelField",
+  "CelFunction",
+  "CelNumber",
+  "CelString",
+  "CelBytes",
+  "CelBool",
+  "CelNull",
+  "CelLogicOperator",
+  "CelCompareOperator",
+  "CelArithmeticOperator",
+  "CelIn",
+  "CelParen",
+  "CelBracket",
+  "CelBrace",
+  "CelPunctuation",
+  "CelInvalid",
+] as const;
+
+/** One of {@link CEL_NODES}. */
+export type CelNodeName = (typeof CEL_NODES)[number];
+
+/**
  * The nodes that are CompMD's own, not Markdown: an editor that draws Markdown in place shows these as their source.
  * A component's fallback (`ComponentFallback`) is inside them but holds ordinary inline Markdown.
  */

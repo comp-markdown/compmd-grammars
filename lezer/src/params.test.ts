@@ -48,6 +48,13 @@ describe("scanParamList", () => {
     expect(spans(text, scanParamList(text, 0))).toContain('ParamExpression: (x.exists(c, c.t == ")"))');
   });
 
+  it("keeps a ) inside any of CEL's string forms from closing an expression", () => {
+    for (const literal of ["''')'''", `""")"""`, "r')'", 'R")"', "b')'", "rb')'", `r'\\)'`]) {
+      const text = `{a=(${literal} + x)}`;
+      expect(spans(text, scanParamList(text, 0)), literal).toContain(`ParamExpression: (${literal} + x)`);
+    }
+  });
+
   it("gives a closed expression its parentheses, and one that isn't closed only its opening one", () => {
     expect(parts("{a=(x)}", scanParamList("{a=(x)}", 0))).toEqual(["ParamExpressionMark: (", "ParamExpressionMark: )"]);
     expect(parts("a=(x", scanParamBody("a=(x", 0))).toEqual(["ParamExpressionMark: ("]);

@@ -2,6 +2,7 @@
 // so a broken quote or bracket damages only its own line (spec §5). The pieces every grammar shares (a name, a bare
 // value, an escape) are `syntax/patterns.js`'s.
 
+import { literalAt } from "./cel-tokens.ts";
 import { PATTERNS } from "./syntax.ts";
 
 /** The kind of a span inside a param list. */
@@ -53,19 +54,23 @@ function stringEnd(text: string, from: number): number {
   return text.length;
 }
 
-/**
- * After the bracket matching the one at `from`, counting only outside strings, or the text's end. An expression's
- * strings are CEL's (`"…"`, `'…'`), a JSON value's are `"…"`. CEL's triple-quoted, raw and bytes literals are not
- * told apart (see the README's limits).
- */
-function bracketedEnd(text: string, from: number, open: string, close: string, quotes: string): number {
+/** Where a string that starts at `at` ends, or `undefined` when none starts there. */
+type LiteralEnd = (text: string, at: number) => number | undefined;
+
+/** A JSON value's strings: `"…"`, with escapes. */
+const jsonStringEnd: LiteralEnd = (text, at) => (text[at] === '"' ? stringEnd(text, at) : undefined);
+
+/** An expression's strings and bytes: CEL's, in every form (quoted, triple-quoted, raw, bytes). */
+const celLiteralEnd: LiteralEnd = (text, at) => literalAt(text, at)?.to;
+
+/** After the bracket matching the one at `from`, counting only outside the strings `literalEnd` finds, or the text's end. */
+function bracketedEnd(text: string, from: number, open: string, close: string, literalEnd: LiteralEnd): number {
   let depth = 0;
   for (let at = from; at < text.length; at++) {
-    const char = text[at]!;
-    if (quotes.includes(char)) {
-      for (at++; at < text.length && text[at] !== char; at++) if (text[at] === "\\") at++;
-    } else if (char === open) depth++;
-    else if (char === close && --depth === 0) return at + 1;
+    const literal = literalEnd(text, at);
+    if (literal !== undefined) at = literal - 1;
+    else if (text[at] === open) depth++;
+    else if (text[at] === close && --depth === 0) return at + 1;
   }
   return text.length;
 }
@@ -81,7 +86,7 @@ function stringSpan(text: string, from: number): Span {
 
 /** An expression `(…)` from `from`, with its parentheses when it is closed. */
 function expressionSpan(text: string, from: number): Span {
-  const to = bracketedEnd(text, from, "(", ")", "\"'");
+  const to = bracketedEnd(text, from, "(", ")", celLiteralEnd);
   const open: Span = { type: "ParamExpressionMark", from, to: from + 1 };
   const closed = to - from > 1 && text[to - 1] === ")";
   const parts = closed ? [open, { type: "ParamExpressionMark", from: to - 1, to } as const] : [open];
@@ -95,9 +100,9 @@ function valueSpan(text: string, from: number): Span {
     case "(":
       return expressionSpan(text, from);
     case "[":
-      return { type: "ParamJson", from, to: bracketedEnd(text, from, "[", "]", '"') };
+      return { type: "ParamJson", from, to: bracketedEnd(text, from, "[", "]", jsonStringEnd) };
     case "{":
-      return { type: "ParamJson", from, to: bracketedEnd(text, from, "{", "}", '"') };
+      return { type: "ParamJson", from, to: bracketedEnd(text, from, "{", "}", jsonStringEnd) };
     default:
       return { type: "ParamBare", from, to: from + (BARE_VALUE.exec(text.slice(from))?.[0].length ?? 0) };
   }

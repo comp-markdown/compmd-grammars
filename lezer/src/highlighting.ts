@@ -40,6 +40,24 @@ const OWN_TAGS: Readonly<Record<string, Tag>> = {
   ParamJson: t.literal,
   "ComponentMalformed ParamInvalid": t.invalid,
   Frontmatter: t.meta,
+  // An expression's CEL, its own language (`tokens.json`), tagged as the tree-sitter `cel` grammar captures it.
+  CelVariable: t.variableName,
+  CelField: t.propertyName,
+  CelFunction: t.function(t.variableName),
+  CelNumber: t.number,
+  CelString: t.string,
+  CelBytes: t.special(t.string),
+  CelBool: t.bool,
+  CelNull: t.null,
+  CelLogicOperator: t.logicOperator,
+  CelCompareOperator: t.compareOperator,
+  CelArithmeticOperator: t.arithmeticOperator,
+  CelIn: t.operatorKeyword,
+  CelParen: t.paren,
+  CelBracket: t.squareBracket,
+  CelBrace: t.brace,
+  CelPunctuation: t.punctuation,
+  CelInvalid: t.invalid,
 };
 
 const MODIFIERS: Readonly<Record<string, (tag: Tag) => Tag>> = {
