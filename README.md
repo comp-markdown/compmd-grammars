@@ -56,4 +56,4 @@ Before the first release, the maintainer:
 
 ## License
 
-MIT
+[Apache License 2.0](LICENSE), from the grammars' releases after 0.2.0; 0.2.0 and earlier are under MIT, as they were published. The tree-sitter scanners and grammars build on tree-sitter-markdown (MIT); [tree-sitter/THIRD-PARTY-NOTICES.md](tree-sitter/THIRD-PARTY-NOTICES.md) has its notice. Contributions are made under [CompMD's contributor licence agreement](https://github.com/comp-markdown/compmd/blob/main/CLA.md).

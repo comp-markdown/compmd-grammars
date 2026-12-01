@@ -80,4 +80,4 @@ pnpm --dir lezer build           # dist/
 
 ## License
 
-MIT
+Apache License 2.0, after 0.2.0 (0.2.0 and earlier are under MIT).

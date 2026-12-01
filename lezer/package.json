@@ -2,7 +2,7 @@
   "name": "@compmd/lezer",
   "version": "0.2.0",
   "description": "CompMD's grammar for CodeMirror: an @lezer/markdown extension with CompMD's components, params, CEL expressions, interpolation, wiki links and math.",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "type": "module",
   "repository": {
     "type": "git",

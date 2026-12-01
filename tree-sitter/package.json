@@ -2,7 +2,7 @@
   "name": "tree-sitter-compmd",
   "version": "0.2.0",
   "description": "CompMD's grammar for tree-sitter: grammars extending tree-sitter-markdown's, with queries for highlighting, folds, injections and text objects.",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/comp-markdown/compmd-grammars.git",

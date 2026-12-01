@@ -56,4 +56,4 @@ The generated parsers are committed, as editors build from them.
 
 ## License
 
-MIT
+Apache License 2.0, after 0.2.0 (0.2.0 and earlier are under MIT). The scanners and grammars build on tree-sitter-markdown (MIT): [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) has its notice.
