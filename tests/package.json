@@ -4,7 +4,7 @@
   "description": "The test set the grammars share: documents with the token each span should have, and the spec's examples and the conformance set, which every grammar must parse.",
   "type": "module",
   "scripts": {
-    "test": "node --liftoff-only tree-sitter.js && node --liftoff-only lezer.js",
+    "test": "node --liftoff-only tree-sitter.js && node --liftoff-only lezer.js && node --liftoff-only textmate.js",
     "parse": "node --liftoff-only parse.js"
   },
   "devDependencies": {
@@ -12,6 +12,9 @@
     "@lezer/common": "1.5.5",
     "@lezer/highlight": "1.2.5",
     "@lezer/markdown": "1.8.1",
+    "tm-grammars": "1.32.22",
+    "vscode-oniguruma": "2.0.1",
+    "vscode-textmate": "9.3.2",
     "web-tree-sitter": "0.27.2"
   }
 }

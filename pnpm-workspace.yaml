@@ -1,6 +1,7 @@
 packages:
   - tree-sitter
   - lezer
+  - textmate
   - tests
 
 allowBuilds:

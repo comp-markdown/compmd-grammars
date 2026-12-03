@@ -8,9 +8,10 @@ the same way ([the design](https://github.com/comp-markdown/compmd/blob/main/doc
 | [`syntax/`](syntax) | What the grammars share: the syntax's pieces as regular expressions (`patterns.js`), the token names with each grammar's name for them (`tokens.json`) and where other languages are injected (`injections.json`) |
 | [`tree-sitter/`](tree-sitter) | `tree-sitter-compmd`: the tree-sitter grammar, for Neovim, Helix, Zed and Emacs |
 | [`lezer/`](lezer) | `@compmd/lezer`: the Lezer grammar, an `@lezer/markdown` extension for CodeMirror; its copy of `syntax/` (`src/syntax.ts`) is generated |
+| [`textmate/`](textmate) | `@compmd/textmate`: the TextMate grammar, for VS Code and Shiki, on VS Code's Markdown grammar; `compmd.tmLanguage.json` is generated from `syntax/` |
 | [`tests/`](tests) | The test set the grammars share: documents with each span's token (`cases/`), and every document of the spec and its conformance set, which must parse |
 
-The TextMate grammar, `@compmd/textmate` for VS Code and Shiki, comes here next.
+`@compmd/textmate` isn't released yet: it joins the others' release next.
 
 ## Tests
 
@@ -20,13 +21,14 @@ pnpm --dir tree-sitter test             # the grammars' own tests
 pnpm --dir tree-sitter run build:wasm
 pnpm --dir lezer test                   # the Lezer grammar's, and its copy of syntax/ is current
 pnpm --dir lezer build
-pnpm --dir tests test                   # the shared test set, on tree-sitter and Lezer
+pnpm --dir textmate test                # the TextMate grammar is current (`pnpm --dir textmate run generate` writes it)
+pnpm --dir tests test                   # the shared test set, on tree-sitter, Lezer and TextMate
 pnpm --dir tests run parse <compmd>     # the spec's examples and the conformance set of a comp-markdown/compmd checkout
 ```
 
 CI runs them all, with comp-markdown/compmd at the release [`tests/compmd-version`](tests/compmd-version) names. `parse`
 also checks that the grammars mark the same lines as malformed component lines. A change to `syntax/` is followed by
-`pnpm --dir lezer run generate`.
+`pnpm --dir lezer run generate` and `pnpm --dir textmate run generate`.
 
 ## Releases
 

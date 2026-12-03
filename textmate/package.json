@@ -1,0 +1,22 @@
+{
+  "name": "@compmd/textmate",
+  "version": "0.2.0",
+  "private": true,
+  "description": "CompMD's TextMate grammar, for VS Code and Shiki: VS Code's Markdown grammar with CompMD's components, params, expressions, interpolation, wiki links and math.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/comp-markdown/compmd-grammars.git",
+    "directory": "textmate"
+  },
+  "keywords": ["compmd", "textmate", "tmlanguage", "vscode", "shiki", "markdown"],
+  "exports": {
+    "./compmd.tmLanguage.json": "./compmd.tmLanguage.json"
+  },
+  "files": ["compmd.tmLanguage.json"],
+  "scripts": {
+    "generate": "node generate.js",
+    "test": "node generate.js --check"
+  }
+}
