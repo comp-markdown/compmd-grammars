@@ -1,7 +1,7 @@
 [package]
 name = "tree-sitter-compmd"
 description = "CompMD's grammar for tree-sitter: grammars extending tree-sitter-markdown's, with queries for highlighting, folds, injections and text objects."
-version = "0.3.0"
+version = "0.4.0"
 authors = ["The CompMD authors"]
 license = "Apache-2.0"
 readme = "README.md"
