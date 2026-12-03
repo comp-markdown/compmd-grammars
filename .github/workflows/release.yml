@@ -1,5 +1,5 @@
-# A release of the grammars (README, *Releases*): a tag v<version> runs CI's checks, then stages tree-sitter-compmd and
-# @compmd/lezer on npm with trusted publishing, for the author to approve: GitHub proves to npm which repository and
+# A release of the grammars (README, *Releases*): a tag v<version> runs CI's checks, then stages tree-sitter-compmd,
+# @compmd/lezer and @compmd/textmate on npm with trusted publishing, for the author to approve: GitHub proves to npm which repository and
 # workflow publishes, so no npm token is stored, and each version carries its provenance. Then, once the author
 # approves it, it publishes the crate tree-sitter-compmd on crates.io the same way. Both grammars are released
 # together, at one version. tree-sitter-compmd's npm package holds its Node binding prebuilt for six platforms and the
@@ -112,6 +112,7 @@ jobs:
           check tree-sitter/package.json "$(jq -r .version tree-sitter/package.json)"
           check tree-sitter/tree-sitter.json "$(jq -r .metadata.version tree-sitter/tree-sitter.json)"
           check lezer/package.json "$(jq -r .version lezer/package.json)"
+          check textmate/package.json "$(jq -r .version textmate/package.json)"
           check tree-sitter/Cargo.toml "$(cargo pkgid --manifest-path tree-sitter/Cargo.toml | sed 's/.*@//')"
       # The crate packaged and built as crates.io will have it, so a package cargo refuses stops the release before
       # anything is published.
@@ -134,7 +135,7 @@ jobs:
             fi
           done
           mkdir -p "$RUNNER_TEMP/packages"
-          for package in tree-sitter lezer; do
+          for package in tree-sitter lezer textmate; do
             pnpm --dir "$package" pack --pack-destination "$RUNNER_TEMP/packages" --json | jq -r '.filename | split("/") | last' >> "$RUNNER_TEMP/packages/order"
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

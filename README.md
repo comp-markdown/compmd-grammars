@@ -11,7 +11,6 @@ the same way ([the design](https://github.com/comp-markdown/compmd/blob/main/doc
 | [`textmate/`](textmate) | `@compmd/textmate`: the TextMate grammar, for VS Code and Shiki, on VS Code's Markdown grammar; `compmd.tmLanguage.json` is generated from `syntax/` |
 | [`tests/`](tests) | The test set the grammars share: documents with each span's token (`cases/`), and every document of the spec and its conformance set, which must parse |
 
-`@compmd/textmate` isn't released yet: it joins the others' release next.
 
 ## Tests
 
@@ -32,12 +31,13 @@ also checks that the grammars mark the same lines as malformed component lines. 
 
 ## Releases
 
-One tag, `v<version>`, releases both grammars at one version: `tree-sitter-compmd` on npm and crates.io (the three
-tree-sitter grammars, `compmd`, `compmd-inline` and `cel`, with their queries and bindings) and `@compmd/lezer` on
-npm. The version is written in `tree-sitter/package.json`, `tree-sitter/Cargo.toml`, `tree-sitter/tree-sitter.json`
-and `lezer/package.json`, in one commit with the parsers generated again (`pnpm --dir tree-sitter run generate`:
-their metadata carries the version); the release workflow ([`release.yml`](.github/workflows/release.yml)) fails
-when one differs from the tag. A change to `syntax/` moves both.
+One tag, `v<version>`, releases the grammars at one version: `tree-sitter-compmd` on npm and crates.io (the three
+tree-sitter grammars, `compmd`, `compmd-inline` and `cel`, with their queries and bindings), and `@compmd/lezer` and
+`@compmd/textmate` on npm (`@compmd/textmate` from 0.3.0). The version is written in `tree-sitter/package.json`,
+`tree-sitter/Cargo.toml`, `tree-sitter/tree-sitter.json`, `lezer/package.json` and `textmate/package.json`, in one
+commit with the parsers generated again (`pnpm --dir tree-sitter run generate`: their metadata carries the version);
+the release workflow ([`release.yml`](.github/workflows/release.yml)) fails when one differs from the tag. A change to
+`syntax/` moves them all.
 
 `tree-sitter-compmd`'s npm package holds a prebuilt Node binding for macOS, Linux and Windows, on x64 and arm64
 (`pnpm --dir tree-sitter run build:prebuild`, prebuildify with N-API), which it loads without compiling: npm no longer
@@ -45,14 +45,14 @@ runs an install script unless the user allows it. It holds the three grammars' W
 (`compmd/tree-sitter-compmd.wasm`, `compmd-inline/tree-sitter-compmd_inline.wasm`, `cel/tree-sitter-cel.wasm`), for
 `web-tree-sitter`.
 
-The workflow runs CI's checks, builds the prebuilds on a runner per platform, packs both packages and stages them on npm with trusted publishing, for the maintainer to
+The workflow runs CI's checks, builds the prebuilds on a runner per platform, packs the npm packages and stages them on npm with trusted publishing, for the maintainer to
 approve on npmjs.com; then the crate waits in the environment `crates-io` for the maintainer's approval on GitHub, and
 is published with crates.io's trusted publishing. No token is stored. Started by hand on a branch
 (`gh workflow run release.yml --ref <branch>`), it is a dry run: the same checks and packing, nothing published.
 
 Before the first release, the maintainer:
 
-1. creates the packages, from a checkout of `comp-markdown/compmd`: `cargo make release-placeholders tree-sitter-compmd @compmd/lezer` publishes a `0.0.0` placeholder of each, sets the npm packages' trusted publishers to this repository's `release.yml` (staging only), and says how to set the crate's on crates.io;
+1. creates the packages, from a checkout of `comp-markdown/compmd`: `cargo make release-placeholders tree-sitter-compmd @compmd/lezer @compmd/textmate` publishes a `0.0.0` placeholder of each, sets the npm packages' trusted publishers to this repository's `release.yml` (staging only), and says how to set the crate's on crates.io;
 2. creates the environment `crates-io` in this repository's settings, with the maintainer as its required reviewer;
 3. pushes the tag within 2 days, before the new trusted publishers expire, and deprecates the npm placeholders and yanks the crate's once the first versions are out.
 

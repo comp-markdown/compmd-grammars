@@ -1,7 +1,6 @@
 {
   "name": "@compmd/textmate",
-  "version": "0.2.0",
-  "private": true,
+  "version": "0.3.0",
   "description": "CompMD's TextMate grammar, for VS Code and Shiki: VS Code's Markdown grammar with CompMD's components, params, expressions, interpolation, wiki links and math.",
   "license": "Apache-2.0",
   "type": "module",

@@ -68,8 +68,6 @@ pnpm --dir textmate test            # it is current
 pnpm --dir tests test               # the shared test set, on it too
 ```
 
-The package isn't published yet: its release with the others' (the tag's workflow) comes next.
-
 ## License
 
 Apache License 2.0.
