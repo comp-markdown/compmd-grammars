@@ -24,8 +24,35 @@ const bareValue = "[^ \\t\\r\\n\"(){}\\[\\]]+";
 /** A backslash escape inside a quoted param: a backslash before ASCII punctuation (spec §3.1, `escape`). */
 const stringEscape = "\\\\[!-/:-@\\[-`{-~]";
 
-/** A CEL string literal inside an expression, single- or double-quoted (spec §3.1, the expression's end). */
-const celString = "\"(?:[^\"\\\\\\r\\n]|\\\\.)*\"|'(?:[^'\\\\\\r\\n]|\\\\.)*'";
+/** A quoted CEL literal's text in one quote, double or single, with its escapes; on one line. */
+const quoted = (quote) => `${quote}(?:[^${quote}\\\\\\r\\n]|\\\\.)*${quote}`;
+
+/** A triple-quoted CEL literal's text, which may hold its quote alone or doubled; on one line, as an expression is. */
+const tripleQuoted = (quote) =>
+  `${quote}{3}(?:[^${quote}\\\\\\r\\n]|\\\\.|${quote}[^${quote}\\r\\n]|${quote}{2}[^${quote}\\r\\n])*${quote}{3}`;
+
+/**
+ * A CEL string literal's quoted text, triple-quoted or not, in double or single quotes (cel-spec, "Syntax"): what an
+ * expression param's end skips over (spec §3.1), and a string literal after its prefix.
+ */
+const celString = [tripleQuoted('"'), tripleQuoted("'"), quoted('"'), quoted("'")].join("|");
+
+/** CEL's literals and operators (spec §8.2, cel-spec "Syntax"), as every grammar's CEL reads them. */
+const cel = {
+  /** An int, a uint or a double: `42`, `0x2A`, `42u`, `1.5`, `.5`, `1e3`. */
+  number: "0[xX][0-9A-Fa-f]+[uU]?|[0-9]*\\.[0-9]+(?:[eE][+-]?[0-9]+)?|[0-9]+[eE][+-]?[0-9]+|[0-9]+[uU]?",
+  /** A string, raw (`r"…"`) or not. */
+  string: `[rR]?(?:${celString})`,
+  /** Bytes, `b"…"`, raw or not. */
+  bytes: `(?:[bB][rR]?|[rR][bB])(?:${celString})`,
+  /**
+   * The operators written with symbols, longest first; `in` is a word. In a table's cell, `||` is written `\|\|`
+   * (GFM's escaped pipe, which the processor reads as `|`), and a grammar reading the cell's text takes it as `||`.
+   */
+  operator: "\\\\\\|\\\\\\||\\|\\||&&|==|!=|<=|>=|[<>+\\-*/%!]",
+  /** `||` escaped in a table's cell, `\|\|`. */
+  escapedOr: "\\\\\\|\\\\\\|",
+};
 
 /** A JSON string inside a JSON param value (spec §3.1). */
 const jsonString = "\"(?:[^\"\\\\\\r\\n]|\\\\.)*\"";
@@ -72,6 +99,7 @@ module.exports = {
   bareValue,
   stringEscape,
   celString,
+  cel,
   jsonString,
   lines,
   inlineComponentStart,

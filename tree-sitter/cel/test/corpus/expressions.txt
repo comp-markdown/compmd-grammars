@@ -73,3 +73,52 @@ Literals (spec §8.2)
         (string)
         (null)))
     (identifier)))
+
+================================================================================
+`||` with its pipes escaped, as a table's cell writes it (spec §3.2)
+================================================================================
+a \|\| b
+--------------------------------------------------------------------------------
+
+(source
+  (binary_expression
+    (identifier)
+    (identifier)))
+
+================================================================================
+Optional selection, index and entries (spec §8.2)
+================================================================================
+md.doc.?author.name == [1, 2][?5].orValue(0) ? {?"rating": b.?rating} : [?x, '''say "hi"''', .5]
+--------------------------------------------------------------------------------
+
+(source
+  (conditional_expression
+    (binary_expression
+      (member_expression
+        (member_expression
+          (member_expression
+            (identifier)
+            (identifier))
+          (identifier))
+        (identifier))
+      (call_expression
+        (member_expression
+          (index_expression
+            (list
+              (number)
+              (number))
+            (number))
+          (identifier))
+        (arguments
+          (number))))
+    (map
+      (map_entry
+        (string)
+        (member_expression
+          (identifier)
+          (identifier))))
+    (list
+      (optional_element
+        (identifier))
+      (string)
+      (number))))

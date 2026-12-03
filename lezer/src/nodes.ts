@@ -77,6 +77,7 @@ export const CEL_NODES = [
   "CelList",
   "CelMap",
   "CelMapEntry",
+  "CelOptionalEntry",
   "CelVariable",
   "CelField",
   "CelFunction",

@@ -47,6 +47,24 @@ describe("celParser", () => {
     expect(errors).toEqual(["CelInvalid"]);
   });
 
+  it("reads the optional selection, index and entries", () => {
+    const text = `md.doc.?author.orValue("") + [1][?0].orValue(0) + {?"a": x.?y} + [?z]`;
+    const found = celNodes(text);
+    expect(found.filter((line) => line.startsWith("CelInvalid"))).toEqual([]);
+    expect(found).toEqual(
+      expect.arrayContaining([
+        "CelMember: md.doc.?author",
+        "CelIndex: [1][?0]",
+        'CelOptionalEntry: ?"a": x.?y',
+        "CelOptionalEntry: ?z",
+      ]),
+    );
+  });
+
+  it("reads `||` with its pipes escaped, as a table's cell writes it", () => {
+    expect(celNodes("a \\|\\| b")).toEqual([`${CEL_TOP}: a \\|\\| b`, "CelBinary: a \\|\\| b", "CelVariable: a", "CelLogicOperator: \\|\\|", "CelVariable: b"]);
+  });
+
   it("parses only the ranges it is given, the tree starting at the first", () => {
     const tree = celParser.parse("xx(a)", [], [{ from: 2, to: 5 }]);
     expect(tree.length).toBe(3);

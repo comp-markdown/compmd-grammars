@@ -31,6 +31,11 @@ export const NODE_TOKENS: Readonly<Record<string, Token>> = {
   MathBlock: "math",
   FrontmatterKey: "frontmatter-key",
   DefinitionSeparator: "definition-separator",
+  CelNumber: "cel-number",
+  CelString: "cel-string",
+  CelBytes: "cel-bytes",
+  CelBool: "cel-bool",
+  CelNull: "cel-null",
 };
 
 /** The nodes that are no token of their own: what is inside them is another language's, or a mark. */
@@ -40,15 +45,10 @@ const OWN_TAGS: Readonly<Record<string, Tag>> = {
   ParamJson: t.literal,
   "ComponentMalformed ParamInvalid": t.invalid,
   Frontmatter: t.meta,
-  // An expression's CEL, its own language (`tokens.json`), tagged as the tree-sitter `cel` grammar captures it.
+  // The rest of an expression's CEL, its own language, tagged as the tree-sitter `cel` grammar captures it.
   CelVariable: t.variableName,
   CelField: t.propertyName,
   CelFunction: t.function(t.variableName),
-  CelNumber: t.number,
-  CelString: t.string,
-  CelBytes: t.special(t.string),
-  CelBool: t.bool,
-  CelNull: t.null,
   CelLogicOperator: t.logicOperator,
   CelCompareOperator: t.compareOperator,
   CelArithmeticOperator: t.arithmeticOperator,

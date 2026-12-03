@@ -13,9 +13,12 @@ export interface CelNode {
   readonly children: readonly CelNode[];
 }
 
+/** `||` in a table's cell, its pipes escaped (`syntax/patterns.js`). */
+const ESCAPED_OR = "\\|\\|";
+
 /** The binary operators by precedence, lowest first (`?:` is below them all). */
 const BINARY_LEVELS: readonly (readonly string[])[] = [
-  ["||"],
+  ["||", ESCAPED_OR],
   ["&&"],
   ["<", "<=", ">=", ">", "==", "!=", "in"],
   ["+", "-"],
@@ -25,7 +28,7 @@ const BINARY_LEVELS: readonly (readonly string[])[] = [
 /** The node of each operator's token. */
 function operatorNode(text: string): CelNodeName {
   if (text === "in") return "CelIn";
-  if (["||", "&&", "!"].includes(text)) return "CelLogicOperator";
+  if (["||", ESCAPED_OR, "&&", "!"].includes(text)) return "CelLogicOperator";
   if (["<", "<=", ">=", ">", "==", "!="].includes(text)) return "CelCompareOperator";
   return "CelArithmeticOperator";
 }
@@ -156,25 +159,36 @@ class ExpressionParser {
     return node("CelUnary", operator.from, operand.to, [operator, operand]);
   }
 
-  /** A primary followed by its fields, calls and indexes: `md.doc.tags[0]`, `name.startsWith("A")`. */
+  /** The `?` right after the token just taken, as `.?` and `[?` write it, taken; none otherwise. */
+  private optionalMark(): CelNode[] {
+    const mark = this.peek();
+    if (!this.at("?") || mark!.from !== this.here()) return [];
+    return [this.expect("?")];
+  }
+
+  /**
+   * A primary followed by its fields, calls and indexes: `md.doc.tags[0]`, `name.startsWith("A")`, and the optional
+   * ones, `md.doc.?author` and `tags[?0]` (spec §8.2).
+   */
   private member(): CelNode {
     let target = this.primary();
     for (;;) {
       if (this.at(".")) {
-        const dot = this.expect(".");
+        const dot = [this.expect("."), ...this.optionalMark()];
         const name = this.peek()?.type === "Name" ? this.tokens[this.next++]! : undefined;
-        if (name && this.at("(")) {
-          const call = [target, dot, node("CelFunction", name.from, name.to), this.arguments()];
+        if (name && dot.length === 1 && this.at("(")) {
+          const call = [target, ...dot, node("CelFunction", name.from, name.to), this.arguments()];
           target = node("CelCall", target.from, call.at(-1)!.to, call);
         } else {
-          const field = name ? node("CelField", name.from, name.to) : node("CelInvalid", dot.to, dot.to);
-          target = node("CelMember", target.from, field.to, [target, dot, field]);
+          const end = dot.at(-1)!.to;
+          const field = name ? node("CelField", name.from, name.to) : node("CelInvalid", end, end);
+          target = node("CelMember", target.from, field.to, [target, ...dot, field]);
         }
       } else if (this.at("[")) {
-        const open = this.expect("[");
+        const open = [this.expect("["), ...this.optionalMark()];
         const index = this.expression();
         const close = this.expect("]");
-        target = node("CelIndex", target.from, close.to, [target, open, index, close]);
+        target = node("CelIndex", target.from, close.to, [target, ...open, index, close]);
       } else {
         return target;
       }
@@ -187,8 +201,8 @@ class ExpressionParser {
     if (token.type === "Name" && LITERAL_NAMES[this.textOf(token)!] === undefined) return this.nameOrCall();
     if (this.at(".")) return this.nameOrCall();
     if (this.at("(")) return this.parenthesized();
-    if (this.at("[")) return this.list("[", "]", "CelList", () => this.expression());
-    if (this.at("{")) return this.list("{", "}", "CelMap", () => this.mapEntry());
+    if (this.at("[")) return this.list("[", "]", "CelList", () => this.optionalEntry(() => this.expression()));
+    if (this.at("{")) return this.list("{", "}", "CelMap", () => this.optionalEntry(() => this.mapEntry()));
     this.next++;
     return this.tokenNode(token);
   }
@@ -228,6 +242,14 @@ class ExpressionParser {
     }
     children.push(this.expect(close));
     return node(type, children[0]!.from, children.at(-1)!.to, children);
+  }
+
+  /** A list's or a map's entry, or an optional one, `?x`, left out when it is none (spec §8.2). */
+  private optionalEntry(entry: () => CelNode): CelNode {
+    if (!this.at("?")) return entry();
+    const mark = this.expect("?");
+    const inner = entry();
+    return node("CelOptionalEntry", mark.from, inner.to, [mark, inner]);
   }
 
   private mapEntry(): CelNode {

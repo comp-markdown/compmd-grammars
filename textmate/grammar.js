@@ -162,13 +162,18 @@ const expression = {
   patterns: [{ include: "#cel" }],
 };
 
-/** CEL, as far as a line shows it: strings, numbers, constants, operators, calls and nested parentheses. */
+/**
+ * CEL, as far as a line shows it: literals (`patterns.js`' `cel`, each with its token's scope), operators, calls and
+ * nested parentheses. A number stands alone: not the end of a name (`x1`) or after a `.` (`a.5`).
+ */
 const cel = {
   patterns: [
-    { match: pieces.celString, name: "string.quoted.cel" },
-    { match: "\\b(?:0x[0-9A-Fa-f]+|[0-9]+(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)u?\\b", name: "constant.numeric.cel" },
-    { match: "\\b(?:true|false|null)\\b", name: "constant.language.cel" },
-    { match: "\\bin\\b|==|!=|<=|>=|&&|\\|\\||[-+*/%!<>?:]", name: "keyword.operator.cel" },
+    { match: pieces.cel.bytes, name: scope("cel-bytes") },
+    { match: pieces.cel.string, name: scope("cel-string") },
+    { match: `(?<![\\w.])(?:${pieces.cel.number})(?!\\w)`, name: scope("cel-number") },
+    { match: "\\b(?:true|false)\\b", name: scope("cel-bool") },
+    { match: "\\bnull\\b", name: scope("cel-null") },
+    { match: `\\bin\\b|${pieces.cel.operator}|[?:]`, name: "keyword.operator.cel" },
     { match: `(${pieces.identifier})(?=\\()`, name: "entity.name.function.cel" },
     { begin: "\\(", end: "\\)|$", patterns: [{ include: "#cel" }] },
   ],

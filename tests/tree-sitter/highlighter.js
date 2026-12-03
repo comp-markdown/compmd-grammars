@@ -1,6 +1,7 @@
 // CompMD highlighted as an editor does it, with the tree-sitter grammar: the block grammar's tree, the inline
 // grammar's trees in the ranges the shared injection table names (syntax/injections.json), and each tree's
-// highlights. Other languages' text (YAML, CEL, …) is left alone: its spans aren't CompMD's tokens.
+// highlights. An expression's CEL is parsed and highlighted too, its literals being shared tokens; other languages'
+// text (YAML, JSON, …) is left alone: its spans aren't CompMD's tokens.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -11,7 +12,7 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..")
 const injectionTable = JSON.parse(fs.readFileSync(path.join(root, "syntax", "injections.json"), "utf8"));
 
 /** The grammars a document's text is parsed with, by name, with their folders. */
-const grammarFolders = { compmd: "compmd", compmd_inline: "compmd-inline" };
+const grammarFolders = { compmd: "compmd", compmd_inline: "compmd-inline", cel: "cel" };
 
 /** A parser and a highlight query for each grammar. */
 export async function loadGrammars() {

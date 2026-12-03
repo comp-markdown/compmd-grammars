@@ -1,5 +1,9 @@
 // CEL's tokens (cel-spec, "Syntax"), for the expression parser: names, numbers, strings and bytes in each of their
-// forms, operators and punctuation. A character that starts no token is a token of its own, `Unknown`.
+// forms, operators and punctuation. A character that starts no token is a token of its own, `Unknown`. Names, numbers
+// and operators are the forms every grammar shares (`syntax/patterns.js`); a quoted literal is scanned here, so one
+// still missing its closing quote, as it is while it is typed, is a literal too.
+
+import { PATTERNS } from "./syntax.ts";
 
 /** The kind of a token. */
 export type TokenType = "Name" | "Number" | "String" | "Bytes" | "Operator" | "Punctuation" | "Unknown";
@@ -12,9 +16,9 @@ export interface Token {
   readonly open?: true;
 }
 
-const NAME = /[A-Za-z_][A-Za-z0-9_]*/y;
-const NUMBER = /0[xX][0-9A-Fa-f]+[uU]?|(?:[0-9]*\.[0-9]+|[0-9]+(?=[eE]))(?:[eE][+-]?[0-9]+)?|[0-9]+[uU]?/y;
-const OPERATOR = /\|\||&&|==|!=|<=|>=|[<>+\-*/%!]/y;
+const NAME = new RegExp(PATTERNS.identifier, "y");
+const NUMBER = new RegExp(PATTERNS.cel.number, "y");
+const OPERATOR = new RegExp(PATTERNS.cel.operator, "y");
 const PUNCTUATION = /[()[\]{},:?.]/y;
 const SPACE = /[ \t\n\r\f]+/y;
 /** A string's or bytes literal's prefix: `r` (raw) and `b` (bytes), in either order and case. */

@@ -29,6 +29,11 @@ CI runs them all, with comp-markdown/compmd at the release [`tests/compmd-versio
 also checks that the grammars mark the same lines as malformed component lines. A change to `syntax/` is followed by
 `pnpm --dir lezer run generate` and `pnpm --dir textmate run generate`.
 
+`tests/cases/cel-catalog.json` is written from the processor's catalog of the expression syntax (`compmd::syntax`, in
+comp-markdown/compmd: `cargo test -p compmd --test grammar_cases -- --ignored`): each literal form is one token of its
+kind in every grammar, and each example parses. CEL's literals and operators are `syntax/patterns.js`' `cel`, which
+the three grammars read.
+
 ## Releases
 
 One tag, `v<version>`, releases the grammars at one version: `tree-sitter-compmd` on npm and crates.io (the three

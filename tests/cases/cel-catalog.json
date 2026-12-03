@@ -1,0 +1,354 @@
+[
+  {
+    "name": "int `42`",
+    "section": "8.2",
+    "document": ":: chart {rows=(42)}\n",
+    "tokens": [
+      [
+        "42",
+        "cel-number"
+      ]
+    ]
+  },
+  {
+    "name": "int `-7`",
+    "section": "8.2",
+    "document": ":: chart {rows=(-7)}\n",
+    "tokens": []
+  },
+  {
+    "name": "int `0x2A`",
+    "section": "8.2",
+    "document": ":: chart {rows=(0x2A)}\n",
+    "tokens": [
+      [
+        "0x2A",
+        "cel-number"
+      ]
+    ]
+  },
+  {
+    "name": "uint `42u`",
+    "section": "8.2",
+    "document": ":: chart {rows=(42u)}\n",
+    "tokens": [
+      [
+        "42u",
+        "cel-number"
+      ]
+    ]
+  },
+  {
+    "name": "double `1.5`",
+    "section": "8.2",
+    "document": ":: chart {rows=(1.5)}\n",
+    "tokens": [
+      [
+        "1.5",
+        "cel-number"
+      ]
+    ]
+  },
+  {
+    "name": "double `1e3`",
+    "section": "8.2",
+    "document": ":: chart {rows=(1e3)}\n",
+    "tokens": [
+      [
+        "1e3",
+        "cel-number"
+      ]
+    ]
+  },
+  {
+    "name": "double `.5`",
+    "section": "8.2",
+    "document": ":: chart {rows=(.5)}\n",
+    "tokens": [
+      [
+        ".5",
+        "cel-number"
+      ]
+    ]
+  },
+  {
+    "name": "string `\"text\"`",
+    "section": "8.2",
+    "document": ":: chart {rows=(\"text\")}\n",
+    "tokens": [
+      [
+        "\"text\"",
+        "cel-string"
+      ]
+    ]
+  },
+  {
+    "name": "string `'text'`",
+    "section": "8.2",
+    "document": ":: chart {rows=('text')}\n",
+    "tokens": [
+      [
+        "'text'",
+        "cel-string"
+      ]
+    ]
+  },
+  {
+    "name": "triple-quoted string `\"\"\"text\"\"\"`",
+    "section": "8.2",
+    "document": ":: chart {rows=(\"\"\"text\"\"\")}\n",
+    "tokens": [
+      [
+        "\"\"\"text\"\"\"",
+        "cel-string"
+      ]
+    ]
+  },
+  {
+    "name": "triple-quoted string `'''text'''`",
+    "section": "8.2",
+    "document": ":: chart {rows=('''text''')}\n",
+    "tokens": [
+      [
+        "'''text'''",
+        "cel-string"
+      ]
+    ]
+  },
+  {
+    "name": "raw string `r\"text\"`",
+    "section": "8.2",
+    "document": ":: chart {rows=(r\"text\")}\n",
+    "tokens": [
+      [
+        "r\"text\"",
+        "cel-string"
+      ]
+    ]
+  },
+  {
+    "name": "bool `true`",
+    "section": "8.2",
+    "document": ":: chart {rows=(true)}\n",
+    "tokens": [
+      [
+        "true",
+        "cel-bool"
+      ]
+    ]
+  },
+  {
+    "name": "bool `false`",
+    "section": "8.2",
+    "document": ":: chart {rows=(false)}\n",
+    "tokens": [
+      [
+        "false",
+        "cel-bool"
+      ]
+    ]
+  },
+  {
+    "name": "null `null`",
+    "section": "8.2",
+    "document": ":: chart {rows=(null)}\n",
+    "tokens": [
+      [
+        "null",
+        "cel-null"
+      ]
+    ]
+  },
+  {
+    "name": "list `[1, 2]`",
+    "section": "8.2",
+    "document": ":: chart {rows=([1, 2])}\n",
+    "tokens": []
+  },
+  {
+    "name": "map `{\"key\": value}`",
+    "section": "8.2",
+    "document": ":: chart {rows=({\"key\": value})}\n",
+    "tokens": []
+  },
+  {
+    "name": "+: `1 + 2`",
+    "section": "8.2",
+    "document": ":: chart {rows=(1 + 2)}\n",
+    "tokens": []
+  },
+  {
+    "name": "-: `5 - 2`",
+    "section": "8.2",
+    "document": ":: chart {rows=(5 - 2)}\n",
+    "tokens": []
+  },
+  {
+    "name": "negate: `-(2 + 1)`",
+    "section": "8.2",
+    "document": ":: chart {rows=(-(2 + 1))}\n",
+    "tokens": []
+  },
+  {
+    "name": "*: `2 * 3`",
+    "section": "8.2",
+    "document": ":: chart {rows=(2 * 3)}\n",
+    "tokens": []
+  },
+  {
+    "name": "/: `7 / 2`",
+    "section": "8.2",
+    "document": ":: chart {rows=(7 / 2)}\n",
+    "tokens": []
+  },
+  {
+    "name": "%: `7 % 3`",
+    "section": "8.2",
+    "document": ":: chart {rows=(7 % 3)}\n",
+    "tokens": []
+  },
+  {
+    "name": "==: `1 + 1 == 2`",
+    "section": "8.2",
+    "document": ":: chart {rows=(1 + 1 == 2)}\n",
+    "tokens": []
+  },
+  {
+    "name": "!=: `\"a\" != \"b\"`",
+    "section": "8.2",
+    "document": ":: chart {rows=(\"a\" != \"b\")}\n",
+    "tokens": []
+  },
+  {
+    "name": "<: `1 < 2`",
+    "section": "8.2",
+    "document": ":: chart {rows=(1 < 2)}\n",
+    "tokens": []
+  },
+  {
+    "name": "<=: `2 <= 2`",
+    "section": "8.2",
+    "document": ":: chart {rows=(2 <= 2)}\n",
+    "tokens": []
+  },
+  {
+    "name": ">: `3 > 2`",
+    "section": "8.2",
+    "document": ":: chart {rows=(3 > 2)}\n",
+    "tokens": []
+  },
+  {
+    "name": ">=: `2 >= 3`",
+    "section": "8.2",
+    "document": ":: chart {rows=(2 >= 3)}\n",
+    "tokens": []
+  },
+  {
+    "name": "in: `\"b\" in [\"a\", \"b\"]`",
+    "section": "8.2",
+    "document": ":: chart {rows=(\"b\" in [\"a\", \"b\"])}\n",
+    "tokens": []
+  },
+  {
+    "name": "!: `!true`",
+    "section": "8.2",
+    "document": ":: chart {rows=(!true)}\n",
+    "tokens": []
+  },
+  {
+    "name": "&&: `true && false`",
+    "section": "8.2",
+    "document": ":: chart {rows=(true && false)}\n",
+    "tokens": []
+  },
+  {
+    "name": "||: `false || true`",
+    "section": "8.2",
+    "document": ":: chart {rows=(false || true)}\n",
+    "tokens": []
+  },
+  {
+    "name": "?:: `2 > 1 ? \"more\" : \"less\"`",
+    "section": "8.2",
+    "document": ":: chart {rows=(2 > 1 ? \"more\" : \"less\")}\n",
+    "tokens": []
+  },
+  {
+    "name": ".?: `{\"a\": 1}.?b.orValue(0)`",
+    "section": "8.2",
+    "document": ":: chart {rows=({\"a\": 1}.?b.orValue(0))}\n",
+    "tokens": []
+  },
+  {
+    "name": "[?: `[1, 2][?5].hasValue()`",
+    "section": "8.2",
+    "document": ":: chart {rows=([1, 2][?5].hasValue())}\n",
+    "tokens": []
+  },
+  {
+    "name": "[]: `[\"a\", \"b\"][1]`",
+    "section": "8.2",
+    "document": ":: chart {rows=([\"a\", \"b\"][1])}\n",
+    "tokens": []
+  },
+  {
+    "name": "int: `0x2A`",
+    "section": "8.2",
+    "document": ":: chart {rows=(0x2A)}\n",
+    "tokens": []
+  },
+  {
+    "name": "uint: `42u + 1u`",
+    "section": "8.2",
+    "document": ":: chart {rows=(42u + 1u)}\n",
+    "tokens": []
+  },
+  {
+    "name": "double: `1e3`",
+    "section": "8.2",
+    "document": ":: chart {rows=(1e3)}\n",
+    "tokens": []
+  },
+  {
+    "name": "string: `\"a\\tb\"`",
+    "section": "8.2",
+    "document": ":: chart {rows=(\"a\\tb\")}\n",
+    "tokens": []
+  },
+  {
+    "name": "triple-quoted string: `'''say \"hi\"'''`",
+    "section": "8.2",
+    "document": ":: chart {rows=('''say \"hi\"''')}\n",
+    "tokens": []
+  },
+  {
+    "name": "raw string: `r\"\\d+\"`",
+    "section": "8.2",
+    "document": ":: chart {rows=(r\"\\d+\")}\n",
+    "tokens": []
+  },
+  {
+    "name": "bool: `true`",
+    "section": "8.2",
+    "document": ":: chart {rows=(true)}\n",
+    "tokens": []
+  },
+  {
+    "name": "null: `null`",
+    "section": "8.2",
+    "document": ":: chart {rows=(null)}\n",
+    "tokens": []
+  },
+  {
+    "name": "list: `[1, 2, 3]`",
+    "section": "8.2",
+    "document": ":: chart {rows=([1, 2, 3])}\n",
+    "tokens": []
+  },
+  {
+    "name": "map: `{\"a\": 1}`",
+    "section": "8.2",
+    "document": ":: chart {rows=({\"a\": 1})}\n",
+    "tokens": []
+  }
+]

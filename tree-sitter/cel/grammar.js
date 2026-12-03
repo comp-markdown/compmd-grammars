@@ -4,6 +4,8 @@
 
 /// <reference types="tree-sitter-cli/dsl" />
 
+import patterns from "../../syntax/patterns.js";
+
 const PREC = {
   conditional: 1,
   or: 2,
@@ -76,6 +78,8 @@ export default grammar({
           ["*", PREC.multiplicative],
           ["/", PREC.multiplicative],
           ["%", PREC.multiplicative],
+          // `||` in a table's cell, where its pipes are escaped (`syntax/patterns.js`).
+          [alias(token(new RegExp(patterns.cel.escapedOr)), "||"), PREC.or],
         ].map(([operator, precedence]) =>
           prec.left(
             precedence,
@@ -87,8 +91,9 @@ export default grammar({
     unary_expression: ($) =>
       prec(PREC.unary, seq(field("operator", choice("!", "-")), field("operand", $._expression))),
 
+    // `a.b`, and `a.?b`, the field as an optional (spec §8.2).
     member_expression: ($) =>
-      prec(PREC.member, seq(field("object", $._expression), ".", field("member", $.identifier))),
+      prec(PREC.member, seq(field("object", $._expression), choice(".", ".?"), field("member", $.identifier))),
 
     // `size(x)`, `md.currency(n, "USD")`, `rows.map(r, r.n)`.
     call_expression: ($) =>
@@ -98,45 +103,24 @@ export default grammar({
       ),
     arguments: ($) => seq("(", commaSeparated($._expression), ")"),
 
+    // `a[i]`, and `a[?i]`, the element or the key's value as an optional (spec §8.2).
     index_expression: ($) =>
-      prec(PREC.member, seq(field("object", $._expression), "[", field("index", $._expression), "]")),
+      prec(PREC.member, seq(field("object", $._expression), choice("[", "[?"), field("index", $._expression), "]")),
 
     parenthesized_expression: ($) => seq("(", $._expression, ")"),
 
-    list: ($) => seq("[", commaSeparated($._expression), "]"),
+    // A list's and a map's entries may be optional, `?x`: left out when none (spec §8.2).
+    list: ($) => seq("[", commaSeparated(choice($._expression, $.optional_element)), "]"),
+    optional_element: ($) => seq("?", $._expression),
     map: ($) => seq("{", commaSeparated($.map_entry), "}"),
-    map_entry: ($) => seq(field("key", $._expression), ":", field("value", $._expression)),
+    map_entry: ($) => seq(optional("?"), field("key", $._expression), ":", field("value", $._expression)),
 
-    identifier: (_) => /[A-Za-z_][A-Za-z0-9_]*/,
+    identifier: (_) => new RegExp(patterns.identifier),
 
-    // `3`, `3u`, `0x1F`, `2.5`, `1e-7`.
-    number: (_) =>
-      token(
-        choice(
-          /0[xX][0-9a-fA-F]+[uU]?/,
-          /[0-9]+[uU]/,
-          /[0-9]+\.[0-9]+([eE][+-]?[0-9]+)?/,
-          /\.[0-9]+([eE][+-]?[0-9]+)?/,
-          /[0-9]+[eE][+-]?[0-9]+/,
-          /[0-9]+/,
-        ),
-      ),
-
-    // Single-, double- and triple-quoted strings, raw (`r"…"`) or not.
-    string: (_) =>
-      token(
-        seq(
-          optional(/[rR]/),
-          choice(
-            /"""([^"\\]|\\(.|\n)|"[^"]|""[^"])*"""/,
-            /'''([^'\\]|\\(.|\n)|'[^']|''[^'])*'''/,
-            /"([^"\\\r\n]|\\.)*"/,
-            /'([^'\\\r\n]|\\.)*'/,
-          ),
-        ),
-      ),
-    bytes: (_) =>
-      token(seq(/[bB][rR]?|[rR][bB]/, choice(/"([^"\\\r\n]|\\.)*"/, /'([^'\\\r\n]|\\.)*'/))),
+    // The literals' forms are the ones every grammar shares (`syntax/patterns.js`).
+    number: (_) => token(new RegExp(patterns.cel.number)),
+    string: (_) => token(new RegExp(patterns.cel.string)),
+    bytes: (_) => token(new RegExp(patterns.cel.bytes)),
 
     true: (_) => "true",
     false: (_) => "false",
