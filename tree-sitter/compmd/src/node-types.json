@@ -1349,6 +1349,11 @@
     }
   },
   {
+    "type": "string_content",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "task_list_marker_checked",
     "named": true,
     "fields": {}
@@ -1617,10 +1622,6 @@
   },
   {
     "type": "slot_name",
-    "named": true
-  },
-  {
-    "type": "string_content",
     "named": true
   },
   {

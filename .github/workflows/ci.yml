@@ -1,5 +1,6 @@
 # CI: the generated parsers are what their grammars generate, the injection queries what syntax/injections.json says,
-# Lezer's copy of syntax/ is current, and every test passes: each grammar's corpus, the bindings', the Lezer grammar's,
+# Lezer's copy of syntax/ is current, each tree-sitter grammar compiles within its memory budget with the clang Zed's
+# extension registry builds with, and every test passes: each grammar's corpus, the bindings', the Lezer grammar's,
 # the shared test set on tree-sitter and Lezer, and the spec's examples and the conformance set of comp-markdown/compmd
 # at the release tests/compmd-version names. The release workflow runs it first.
 name: CI
@@ -46,6 +47,15 @@ jobs:
       - run: pnpm --dir tree-sitter test
       - run: cargo test --manifest-path tree-sitter/Cargo.toml
       - run: pnpm --dir tree-sitter run build:wasm
+      # Zed's extension registry builds the grammars with wasi-sdk 24's clang 19, which needs far more memory for a
+      # large lexer than newer ones, on a runner of 8 GB: each grammar compiles with it within 3 GB.
+      - name: Each grammar compiles within 3 GB with wasi-sdk 24, as Zed's registry builds it
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/wasi-sdk.tar.gz" \
+            https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-24/wasi-sdk-24.0-x86_64-linux.tar.gz
+          echo "c6c38aab56e5de88adf6c1ebc9c3ae8da72f88ec2b656fb024eda8d4167a0bc5  $RUNNER_TEMP/wasi-sdk.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/wasi-sdk.tar.gz" -C "$RUNNER_TEMP"
+          node tree-sitter/scripts/wasm-budget.js "$RUNNER_TEMP/wasi-sdk-24.0-x86_64-linux/bin/clang" 3072
       # The Lezer grammar's copy of syntax/ is checked by its test; the shared tests import its build.
       - run: pnpm --dir lezer lint
       - run: pnpm --dir lezer test

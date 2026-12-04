@@ -6204,6 +6204,15 @@
                 "name": "string_content"
               },
               {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_ampersand"
+                },
+                "named": true,
+                "value": "string_content"
+              },
+              {
                 "type": "SYMBOL",
                 "name": "string_escape"
               },
@@ -6231,8 +6240,15 @@
         "value": -1,
         "content": {
           "type": "PATTERN",
-          "value": "([^\"\\\\{\\r\\n]|\\\\[^!-\\/:-@\\[-`{-~\\r\\n])+"
+          "value": "([^\"\\\\{&\\r\\n]|\\\\[^!-\\/:-@\\[-`{-~\\r\\n])+"
         }
+      }
+    },
+    "_ampersand": {
+      "type": "IMMEDIATE_TOKEN",
+      "content": {
+        "type": "STRING",
+        "value": "&"
       }
     },
     "string_escape": {

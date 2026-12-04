@@ -36,6 +36,30 @@ Run it.
         (component_name)))))
 
 ================================================================================
+A string's `&` is its text, entity or not (spec §3.1)
+================================================================================
+
+:: badge {label="Fish &amp; chips & co"}
+
+--------------------------------------------------------------------------------
+
+(document
+  (section
+    (component_leaf
+      (component_marker)
+      (component_name)
+      (param_list
+        (param
+          (param_key
+            (param_name))
+          (string
+            (string_content)
+            (string_content)
+            (string_content)
+            (string_content)
+            (string_content)))))))
+
+================================================================================
 A container in a list item (spec §4.1)
 ================================================================================
 

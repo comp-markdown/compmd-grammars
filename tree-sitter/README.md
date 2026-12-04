@@ -48,7 +48,14 @@ pnpm run generate     # each grammar's src/ and the injection queries
 pnpm test             # each grammar's corpus (test/corpus/) and the Node binding
 cargo test            # the Rust binding
 pnpm run build:wasm   # for the shared test set (../tests)
+node scripts/wasm-budget.js <clang> 3072   # each grammar compiled to WebAssembly within 3 GB
 ```
+
+**The lexer's size.** Zed's extension registry compiles the grammars with wasi-sdk 24's clang 19, on a runner of 8 GB,
+and clang 19 needs memory in proportion to the size of a grammar's lexer, `ts_lex`: CI compiles each with it, within
+3 GB (`scripts/wasm-budget.js`). A token that matches nearly any text, valid where an upstream token with many words
+is, multiplies the lexer: `string_content` without `&` keeps it from tree-sitter-markdown's HTML entity names
+(`&amp;`), and a string's `&` is a `string_content` of its own.
 
 The scanners (`compmd/src/scanner.c`, `compmd-inline/src/scanner.c`) are tree-sitter-markdown's, with CompMD's lines
 and tokens marked by the spec's sections; [`common/params.h`](common/params.h) checks a param list ahead for both.

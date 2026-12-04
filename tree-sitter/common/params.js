@@ -36,9 +36,13 @@ export const rules = {
   _param_value: ($) =>
     choice($.string, $.expression, alias($._json_array, $.json), alias($._json_object, $.json), $.bare_value),
 
-  // `"Step {{n}}"`: a string, with escapes and interpolation (spec §3.1, `quoted`).
-  string: ($) => seq('"', repeat(choice($.string_content, $.string_escape, $.interpolation, "{")), '"'),
-  string_content: (_) => token.immediate(prec(-1, /([^"\\{\r\n]|\\[^!-\/:-@\[-`{-~\r\n])+/)),
+  // `"Step {{n}}"`: a string, with escapes and interpolation (spec §3.1, `quoted`). Its `&` is a `string_content` of
+  // its own: a `string_content` reading on through `&` would share its lexer states with tree-sitter-markdown's entity
+  // names (`&amp;`), and the lexer would be four times larger (README, *The lexer's size*).
+  string: ($) =>
+    seq('"', repeat(choice($.string_content, alias($._ampersand, $.string_content), $.string_escape, $.interpolation, "{")), '"'),
+  string_content: (_) => token.immediate(prec(-1, /([^"\\{&\r\n]|\\[^!-\/:-@\[-`{-~\r\n])+/)),
+  _ampersand: (_) => token.immediate("&"),
   string_escape: (_) => token.immediate(regex(patterns.stringEscape)),
 
   // `(expr)`: CEL, to the matching `)` outside its string literals (spec §3.1, §8.2).
