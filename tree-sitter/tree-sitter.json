@@ -36,7 +36,7 @@
     }
   ],
   "metadata": {
-    "version": "0.4.0",
+    "version": "0.4.1",
     "license": "Apache-2.0",
     "description": "CompMD's grammar for tree-sitter: grammars extending tree-sitter-markdown's, with queries for highlighting, folds, injections and text objects.",
     "authors": [{ "name": "The CompMD authors" }],
