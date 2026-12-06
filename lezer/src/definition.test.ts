@@ -44,3 +44,32 @@ describe("component definitions", () => {
     expect(hasNode("```compmd component=card\n---\n```\n", "FencedCode")).toBe(false);
   });
 });
+
+describe("function definitions", () => {
+  const definition = '```compmd function=slug\nparams:\n  title: string\nreturns: string\n---\ntitle.lowerAscii()\n  .replace(" ", "-")\n```\n';
+
+  it("reads the function's name as a name, and splits its signature from its body", () => {
+    expect(nodes(definition)).toEqual(
+      expect.arrayContaining([
+        "ParamKey: function",
+        "FunctionName: slug",
+        "DefinitionSignature: params:\n  title: string\nreturns: string",
+        "DefinitionSeparator: ---",
+      ]),
+    );
+    expect(hasNode(definition, "ComponentDefinition")).toBe(false);
+  });
+
+  it("parses the body as CEL, over its lines", () => {
+    expect(nodes(definition)).toEqual(
+      expect.arrayContaining(['FunctionBody: title.lowerAscii()\n  .replace(" ", "-")', "CelFunction: lowerAscii", 'CelString: " "']),
+    );
+    expect(hasNode(definition, "DefinitionBody")).toBe(false);
+  });
+
+  it("reads a function's signature fence", () => {
+    const found = nodes("```compmd function=encodeUriComponent signature\nparams:\n  text: string\n```\n");
+    expect(found).toEqual(expect.arrayContaining(["FunctionName: encodeUriComponent", "ParamKey: signature"]));
+    expect(found.some((node) => node.startsWith("FunctionDefinition"))).toBe(true);
+  });
+});

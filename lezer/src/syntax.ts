@@ -5,6 +5,7 @@
 export const TOKEN_TAGS = {
   "component-marker": "processingInstruction",
   "component-name": "tagName",
+  "function-name": "function(variableName)",
   "slot-name": "labelName",
   "fallback-bracket": "squareBracket",
   "param-brace": "brace",

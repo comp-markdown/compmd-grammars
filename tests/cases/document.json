@@ -67,5 +67,25 @@
       ["card", "component-name"],
       ["signature", "param-key"]
     ]
+  },
+  {
+    "name": "a function definition",
+    "section": "§7.9",
+    "document": "```compmd function=slug\nparams:\n  title: string\nreturns: string\n---\ntitle.lowerAscii().replace(\" \", \"-\")\n```\n",
+    "tokens": [
+      ["slug", "function-name"],
+      ["---", "definition-separator"],
+      ["\" \"", "cel-string"],
+      ["\"-\"", "cel-string"]
+    ]
+  },
+  {
+    "name": "a function's signature fence",
+    "section": "§7.9",
+    "document": "```compmd function=encodeUriComponent signature\nparams:\n  text: string\nreturns: string\n```\n",
+    "tokens": [
+      ["encodeUriComponent", "function-name"],
+      ["signature", "param-key"]
+    ]
   }
 ]

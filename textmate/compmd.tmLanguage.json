@@ -21,6 +21,9 @@
           "include": "#definition"
         },
         {
+          "include": "#function-definition"
+        },
+        {
           "include": "#example"
         },
         {
@@ -147,6 +150,59 @@
         }
       ]
     },
+    "function-definition": {
+      "begin": "(?:^|\\G)([ \\t]*)(`{3,}|~{3,})[ \\t]*(compmd)(?=[ \\t])(.*\\bfunction=.*)$",
+      "end": "(?:^|\\G)(\\1)(\\2)[ \\t]*$",
+      "name": "meta.definition.function.compmd",
+      "beginCaptures": {
+        "2": {
+          "name": "punctuation.definition.fence.compmd"
+        },
+        "3": {
+          "name": "fenced_code.block.language.compmd"
+        },
+        "4": {
+          "patterns": [
+            {
+              "include": "#info"
+            }
+          ]
+        }
+      },
+      "endCaptures": {
+        "2": {
+          "name": "punctuation.definition.fence.compmd"
+        }
+      },
+      "patterns": [
+        {
+          "begin": "(?:^|\\G)[ \\t]*(---)[ \\t]*$",
+          "end": "(?=(?:^|\\G)[ \\t]*(?:`{3,}|~{3,})[ \\t]*$)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.separator.definition.compmd"
+            }
+          },
+          "name": "meta.definition.body.function.compmd",
+          "contentName": "source.cel",
+          "patterns": [
+            {
+              "include": "#cel"
+            }
+          ]
+        },
+        {
+          "begin": "(?:^|\\G)(?![ \\t]*(?:---|`{3,}|~{3,})[ \\t]*$)",
+          "end": "(?=(?:^|\\G)[ \\t]*(?:---|`{3,}|~{3,})[ \\t]*$)",
+          "contentName": "meta.embedded.block.yaml",
+          "patterns": [
+            {
+              "include": "source.yaml"
+            }
+          ]
+        }
+      ]
+    },
     "example": {
       "begin": "(?:^|\\G)([ \\t]*)(`{3,}|~{3,})[ \\t]*(compmd)\\b(.*)$",
       "end": "(?:^|\\G)(\\1)(\\2)[ \\t]*$",
@@ -190,6 +246,20 @@
             },
             "3": {
               "name": "entity.name.tag.compmd"
+            }
+          }
+        },
+        {
+          "match": "(function)(=)([A-Za-z][A-Za-z0-9_-]*)",
+          "captures": {
+            "1": {
+              "name": "entity.other.attribute-name.compmd"
+            },
+            "2": {
+              "name": "punctuation.separator.key-value.compmd"
+            },
+            "3": {
+              "name": "entity.name.function.compmd"
             }
           }
         },

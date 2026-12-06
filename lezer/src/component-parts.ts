@@ -7,7 +7,7 @@ import { interpolationsIn } from "./interpolation.ts";
 import type { Scanned, Span } from "./params.ts";
 
 /** A node of a parsed CEL expression as an element, its offsets from `base`. */
-function celElement(cx: ElementContext, node: CelNode, base: number): Element {
+export function celElement(cx: ElementContext, node: CelNode, base: number): Element {
   const children = node.children.map((child) => celElement(cx, child, base));
   return cx.elt(node.type, base + node.from, base + node.to, children);
 }

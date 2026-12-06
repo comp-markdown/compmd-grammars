@@ -30,6 +30,7 @@ const cel = new Language(defineLanguageFacet(), celParser);
 | Inline components, `:name[fallback]{…}` | `InlineComponent` | §3.2 |
 | Params: keys, breakpoints, strings with their escapes, expressions with their parentheses, JSON, bare values, `.class`, `#id`; a list that isn't closed, invalid to the line's end | `ParamList`, `ParamKey`, `ParamOperator`, `ParamString`, `ParamEscape`, … `ParamInvalid` | §3.1, §5 |
 | Component definitions and signature fences: the info string in the param syntax, the signature, the `---` line, and the body parsed as CompMD again | `ComponentDefinition`, `DefinitionInfo`, `DefinitionSignature`, `DefinitionSeparator`, `DefinitionBody` | §7.1, §7.2 |
+| Function definitions and their signature fences: the function's name, the signature, the `---` line, and the body parsed as CEL | `FunctionDefinition`, `FunctionName`, `FunctionBody`, with the parts above | §7.9 |
 | A fallback `[…]`, its inside parsed as inline Markdown | `ComponentFallback` | §4.4 |
 | Interpolation, `{{path}}`, in text, fallbacks and quoted params | `Interpolation`, `InterpolationExpression` | §8.1 |
 | Wiki links, `[[Target]]` and `[[Target\|label]]`, always | `WikiLink`, `WikiLinkTarget`, `WikiLinkLabel` | §2.3 |

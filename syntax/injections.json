@@ -33,7 +33,7 @@
       ]
     },
     {
-      "what": "A component definition's or a signature fence's signature (spec §7.1, §7.3)",
+      "what": "A component or function definition's signature, or a signature fence's (spec §7.1, §7.3, §7.9)",
       "language": "yaml",
       "tree-sitter": [{ "in": "compmd", "node": ["definition_signature"] }]
     },
@@ -41,6 +41,11 @@
       "what": "A component definition's body, CompMD (spec §7.2)",
       "language": "compmd",
       "tree-sitter": [{ "in": "compmd", "node": ["definition_body"] }]
+    },
+    {
+      "what": "A function definition's body, one CEL expression (spec §7.9)",
+      "language": "cel",
+      "tree-sitter": [{ "in": "compmd", "node": ["function_body"] }]
     },
     {
       "what": "A fenced code block's text, by its fence's language: a renderer's block, or a ```compmd example, CompMD again (spec §7.7, §7.8)",

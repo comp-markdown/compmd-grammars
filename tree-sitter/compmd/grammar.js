@@ -41,6 +41,7 @@ export default grammar(markdown, {
       $._metadata_rest,
       $._invalid_param_list,
       $._invalid_params,
+      $._function_start,
     ]),
 
   rules: {
@@ -135,7 +136,7 @@ export default grammar(markdown, {
 
     // A fenced code block, with a component definition's content in two parts (spec §7.2): its signature, a `---`
     // line, its body; a signature fence's is its signature alone (spec §7.1). The scanner tells them by their info
-    // string: `compmd` and `component=…`, and `signature` for a signature fence.
+    // string: `compmd` and `component=…`, and `signature` for a signature fence; `function=…` for a function's.
     fenced_code_block: ($) =>
       prec.right(
         choice(
@@ -144,7 +145,7 @@ export default grammar(markdown, {
             optional($._whitespace),
             optional(field("info_string", $.info_string)),
             $._newline,
-            optional(choice($.code_fence_content, $.component_definition)),
+            optional(choice($.code_fence_content, $.component_definition, $.function_definition)),
             optional(
               seq(
                 alias($._fenced_code_block_end_backtick, $.fenced_code_block_delimiter),
@@ -159,7 +160,7 @@ export default grammar(markdown, {
             optional($._whitespace),
             optional(field("info_string", $.info_string)),
             $._newline,
-            optional(choice($.code_fence_content, $.component_definition)),
+            optional(choice($.code_fence_content, $.component_definition, $.function_definition)),
             optional(
               seq(
                 alias($._fenced_code_block_end_tilde, $.fenced_code_block_delimiter),
@@ -180,6 +181,20 @@ export default grammar(markdown, {
             alias($._definition_separator, $.definition_separator),
             choice($._newline, $._eof),
             optional(alias($._code_lines, $.definition_body)),
+          ),
+        ),
+      ),
+    // A function definition (spec §7.9): a signature as a component's, a `---` line, and a body that is one CEL
+    // expression.
+    function_definition: ($) =>
+      seq(
+        $._function_start,
+        optional(alias($._code_lines, $.definition_signature)),
+        optional(
+          seq(
+            alias($._definition_separator, $.definition_separator),
+            choice($._newline, $._eof),
+            optional(alias($._code_lines, $.function_body)),
           ),
         ),
       ),

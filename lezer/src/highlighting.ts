@@ -9,6 +9,7 @@ import { TOKEN_TAGS, type Token } from "./syntax.ts";
 export const NODE_TOKENS: Readonly<Record<string, Token>> = {
   ComponentMark: "component-marker",
   ComponentName: "component-name",
+  FunctionName: "function-name",
   ComponentSlotName: "slot-name",
   ComponentFallbackMark: "fallback-bracket",
   ParamBrace: "param-brace",

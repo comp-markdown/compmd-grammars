@@ -535,6 +535,52 @@
         {
           "type": "fenced_code_block_delimiter",
           "named": true
+        },
+        {
+          "type": "function_definition",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "function_body",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "block_continuation",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "function_definition",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "block_continuation",
+          "named": true
+        },
+        {
+          "type": "definition_separator",
+          "named": true
+        },
+        {
+          "type": "definition_signature",
+          "named": true
+        },
+        {
+          "type": "function_body",
+          "named": true
         }
       ]
     }

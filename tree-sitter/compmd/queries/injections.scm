@@ -27,13 +27,17 @@
 ((json) @injection.content
   (#set! injection.language "json"))
 
-; A component definition's or a signature fence's signature (spec §7.1, §7.3)
+; A component or function definition's signature, or a signature fence's (spec §7.1, §7.3, §7.9)
 ((definition_signature) @injection.content
   (#set! injection.language "yaml"))
 
 ; A component definition's body, CompMD (spec §7.2)
 ((definition_body) @injection.content
   (#set! injection.language "compmd"))
+
+; A function definition's body, one CEL expression (spec §7.9)
+((function_body) @injection.content
+  (#set! injection.language "cel"))
 
 ; A fenced code block's text, by its fence's language: a renderer's block, or a ```compmd example, CompMD again (spec §7.7, §7.8)
 (fenced_code_block

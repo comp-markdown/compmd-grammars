@@ -1,15 +1,28 @@
-// A component definition (spec §7.2) and a signature fence (§7.1): a fenced code block whose info string is `compmd`
-// with a `component=` attribute. Its info string is read in the param syntax, the component's name as a name; its
-// signature is the lines before the first `---` line, and a definition's body, after it, is CompMD again, parsed by
-// the same parser. Any other fence stays @lezer/markdown's.
+// A component definition (spec §7.2), a function definition (§7.9) and a signature fence (§7.1): a fenced code
+// block whose info string is `compmd` with a `component=` or a `function=` attribute. Its info string is read in the
+// param syntax, the defined name as a name; its signature is the lines before the first `---` line. A component
+// definition's body, after it, is CompMD again, parsed by the same parser; a function's is one CEL expression. Any
+// other fence stays @lezer/markdown's.
 
 import type { BlockContext, Element, Line } from "@lezer/markdown";
-import { paramListElement, spanElements } from "./component-parts.ts";
+import { parseCel } from "./cel-parse.ts";
+import { celElement, paramListElement, spanElements } from "./component-parts.ts";
 import { scanParamBody, scanParamList, type Scanned, type Span } from "./params.ts";
 
 /** A fence's opening line: its fence, then `compmd` and the rest of the info string. */
 const OPENING = /^(`{3,}|~{3,})([ \t]*)compmd(?=[ \t]|$)/;
 const LANGUAGE = "compmd";
+
+/** What a definition fence defines, by its attribute's key, and the nodes it becomes. */
+interface DefinitionKind {
+  readonly key: string;
+  readonly node: string;
+  readonly name: string;
+  readonly body: string;
+}
+
+const COMPONENT: DefinitionKind = { key: "component", node: "ComponentDefinition", name: "ComponentName", body: "DefinitionBody" };
+const FUNCTION: DefinitionKind = { key: "function", node: "FunctionDefinition", name: "FunctionName", body: "FunctionBody" };
 
 /** A part of the info string after its language: attributes, or a param list `{…}` from `from`. */
 interface InfoPart {
@@ -40,24 +53,26 @@ function scanInfo(text: string, from: number): InfoPart[] {
   }
 }
 
-/** Whether `span` is the value of a `component` attribute, among `spans`. */
-function isComponentName(text: string, spans: readonly Span[], index: number): boolean {
+/** Whether `span` is the value of a `kind.key` attribute, among `spans`. */
+function isDefinedName(kind: DefinitionKind, text: string, spans: readonly Span[], index: number): boolean {
   const key = spans[index - 2];
-  return spans[index]!.type === "ParamBare" && key?.type === "ParamKey" && text.slice(key.from, key.to) === "component";
+  return spans[index]!.type === "ParamBare" && key?.type === "ParamKey" && text.slice(key.from, key.to) === kind.key;
 }
 
-/** Whether the info string names a component. */
-function namesComponent(text: string, parts: readonly InfoPart[]): boolean {
-  return parts.some((part) => !part.list && part.scanned.spans.some((_, i) => isComponentName(text, part.scanned.spans, i)));
+/** What the info string defines: a component, a function, or nothing. */
+function definedKind(text: string, parts: readonly InfoPart[]): DefinitionKind | undefined {
+  const names = (kind: DefinitionKind) =>
+    parts.some((part) => !part.list && part.scanned.spans.some((_, i) => isDefinedName(kind, text, part.scanned.spans, i)));
+  return [COMPONENT, FUNCTION].find(names);
 }
 
-/** The info string's elements, `text` starting at document position `base`; the component's name is a `ComponentName`. */
-function infoElements(cx: BlockContext, text: string, parts: readonly InfoPart[], base: number): Element[] {
+/** The info string's elements, `text` starting at document position `base`; the defined name is `kind.name`. */
+function infoElements(cx: BlockContext, kind: DefinitionKind, text: string, parts: readonly InfoPart[], base: number): Element[] {
   return parts.flatMap(({ list, from, scanned }) => {
     if (list) return [paramListElement(cx, scanned, text, from, base)];
     const elements = spanElements(cx, scanned, text, base);
     return elements.map((element, i) =>
-      isComponentName(text, scanned.spans, i) ? cx.elt("ComponentName", element.from, element.to) : element,
+      isDefinedName(kind, text, scanned.spans, i) ? cx.elt(kind.name, element.from, element.to) : element,
     );
   });
 }
@@ -68,14 +83,26 @@ function closes(line: Line, fence: string): boolean {
   return line.indent < line.baseIndent + 4 && !!run && run[1]![0] === fence[0] && run[1]!.length >= fence.length;
 }
 
-/** `lines` as one element of `type`; a body's CompMD is parsed again when its lines are the document's as they are. */
-function linesElement(cx: BlockContext, type: string, lines: readonly ContentLine[], nested: boolean): Element[] {
+/** What a body's text holds, from `from`: CompMD parsed again for a component, CEL for a function. */
+function bodyContent(cx: BlockContext, kind: DefinitionKind, text: string, from: number): Element[] {
+  if (kind === FUNCTION) return parseCel(text).map((node) => celElement(cx, node, from));
+  return [cx.elt(cx.parser.parse(text), from)];
+}
+
+/** The signature's lines as one element. */
+function signatureElement(cx: BlockContext, lines: readonly ContentLine[]): Element[] {
+  if (lines.length === 0) return [];
+  return [cx.elt("DefinitionSignature", lines[0]!.from, lines[lines.length - 1]!.to)];
+}
+
+/** The body's lines as one element, its content parsed when its lines are the document's as they are. */
+function bodyElement(cx: BlockContext, kind: DefinitionKind, lines: readonly ContentLine[]): Element[] {
   if (lines.length === 0) return [];
   const from = lines[0]!.from;
   const to = lines[lines.length - 1]!.to;
-  const parsed = nested && lines.every((line) => line.whole);
-  const children = parsed ? [cx.elt(cx.parser.parse(lines.map((line) => line.text).join("\n")), from)] : [];
-  return [cx.elt(type, from, to, children)];
+  const whole = lines.every((line) => line.whole);
+  const children = whole ? bodyContent(cx, kind, lines.map((line) => line.text).join("\n"), from) : [];
+  return [cx.elt(kind.body, from, to, children)];
 }
 
 /** The block parser: a definition or a signature fence, to its closing fence or the end of its container. */
@@ -88,13 +115,14 @@ export function parseDefinition(cx: BlockContext, line: Line): boolean {
   const languageFrom = opening[0].length - LANGUAGE.length;
   if (fence[0] === "`" && text.includes("`", fence.length)) return false;
   const parts = scanInfo(text, opening[0].length);
-  if (!namesComponent(text, parts)) return false;
+  const kind = definedKind(text, parts);
+  if (!kind) return false;
 
   const start = cx.lineStart + line.pos;
   const opened = [
     cx.elt("CodeMark", start, start + fence.length),
     cx.elt("CodeInfo", start + languageFrom, start + opening[0].length),
-    cx.elt("DefinitionInfo", start + opening[0].length, start + text.trimEnd().length, infoElements(cx, text, parts, start)),
+    cx.elt("DefinitionInfo", start + opening[0].length, start + text.trimEnd().length, infoElements(cx, kind, text, parts, start)),
   ];
   const signature: ContentLine[] = [];
   const body: ContentLine[] = [];
@@ -125,11 +153,11 @@ export function parseDefinition(cx: BlockContext, line: Line): boolean {
   }
   const children = [
     ...opened,
-    ...linesElement(cx, "DefinitionSignature", signature, false),
+    ...signatureElement(cx, signature),
     ...(separator ? [separator] : []),
-    ...linesElement(cx, "DefinitionBody", body, true),
+    ...bodyElement(cx, kind, body),
     ...(closing ? [closing] : []),
   ];
-  cx.addElement(cx.elt("ComponentDefinition", start, end, children));
+  cx.addElement(cx.elt(kind.node, start, end, children));
   return true;
 }

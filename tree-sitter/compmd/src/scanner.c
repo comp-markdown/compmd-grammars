@@ -78,6 +78,9 @@ typedef enum {
     // params: to the end of its line (spec §5).
     INVALID_PARAM_LIST,
     INVALID_PARAMS,
+    // A function definition's content starts here (spec §7.9): its signature,
+    // then its body, CEL.
+    FUNCTION_START,
 
     NUM_TOKEN_TYPES,
 } TokenType;
@@ -267,6 +270,8 @@ static const uint8_t STATE_CLOSE_BLOCK = 0x1 << 4;
 // signature alone
 static const uint8_t STATE_DEFINITION_FENCE = 0x1 << 5;
 static const uint8_t STATE_SIGNATURE_FENCE = 0x1 << 2;
+// The definition fence defines a function (spec §7.9), not a component
+static const uint8_t STATE_FUNCTION_FENCE = 0x1 << 3;
 // Inside frontmatter, before an `md` key (spec §2.1)
 static const uint8_t STATE_IN_METADATA = 0x1 << 6;
 // That frontmatter is TOML, between `+++` lines
@@ -512,6 +517,13 @@ static bool info_word_is(const InfoWord *word, const char *text, bool longer) {
            memcmp(word->text, text, length) == 0;
 }
 
+// Whether the word is `text` and at least one more character.
+static bool info_word_starts(const InfoWord *word, const char *text) {
+    size_t length = strlen(text);
+    return (word->length > length || word->longer) &&
+           memcmp(word->text, text, length) == 0;
+}
+
 // What a fenced code block is to CompMD, by its info string.
 typedef enum {
     FENCE_CODE,
@@ -519,6 +531,10 @@ typedef enum {
     FENCE_DEFINITION,
     // `compmd component=<name> signature`: a signature fence (spec §7.1)
     FENCE_SIGNATURE,
+    // `compmd function=<name>`: a function definition (spec §7.9)
+    FENCE_FUNCTION,
+    // `compmd function=<name> signature`: a function's signature fence
+    FENCE_FUNCTION_SIGNATURE,
 } FenceKind;
 
 // Reads a fenced code block's info string to the end of its line, without
@@ -533,6 +549,7 @@ static bool read_info_string(Scanner *s, TSLexer *lexer, const char delimiter,
     size_t words = 0;
     bool compmd = false;
     bool component = false;
+    bool function = false;
     bool signature = false;
     bool in_params = false;
     for (;;) {
@@ -549,6 +566,8 @@ static bool read_info_string(Scanner *s, TSLexer *lexer, const char delimiter,
                     compmd = info_word_is(&word, "compmd", false);
                 } else if (info_word_is(&word, "component=", true)) {
                     component = true;
+                } else if (info_word_starts(&word, "function=")) {
+                    function = true;
                 } else if (info_word_is(&word, "signature", false)) {
                     signature = true;
                 }
@@ -569,9 +588,13 @@ static bool read_info_string(Scanner *s, TSLexer *lexer, const char delimiter,
         }
         advance(s, lexer);
     }
-    *kind = !(compmd && component) ? FENCE_CODE
-            : signature            ? FENCE_SIGNATURE
-                                   : FENCE_DEFINITION;
+    if (compmd && component) {
+        *kind = signature ? FENCE_SIGNATURE : FENCE_DEFINITION;
+    } else if (compmd && function) {
+        *kind = signature ? FENCE_FUNCTION_SIGNATURE : FENCE_FUNCTION;
+    } else {
+        *kind = FENCE_CODE;
+    }
     return true;
 }
 
@@ -720,12 +743,16 @@ static bool parse_fenced_code_block(Scanner *s, const char delimiter,
         // If it does not then choose to interpret this as the start of a fenced
         // code block.
         if (!info_string_has_backtick) {
-            s->state &= ~(STATE_DEFINITION_FENCE | STATE_SIGNATURE_FENCE);
+            s->state &= ~(STATE_DEFINITION_FENCE | STATE_SIGNATURE_FENCE |
+                          STATE_FUNCTION_FENCE);
             if (kind != FENCE_CODE) {
                 s->state |= STATE_DEFINITION_FENCE;
             }
-            if (kind == FENCE_SIGNATURE) {
+            if (kind == FENCE_SIGNATURE || kind == FENCE_FUNCTION_SIGNATURE) {
                 s->state |= STATE_SIGNATURE_FENCE;
+            }
+            if (kind == FENCE_FUNCTION || kind == FENCE_FUNCTION_SIGNATURE) {
+                s->state |= STATE_FUNCTION_FENCE;
             }
             lexer->result_symbol = delimiter == '`'
                                        ? FENCED_CODE_BLOCK_START_BACKTICK
@@ -1742,10 +1769,14 @@ static bool scan(Scanner *s, TSLexer *lexer, const bool *valid_symbols) {
         }
         // A component definition's content starts here, before any of its
         // text: a zero-width token, so the grammar reads it in two parts.
-        if (valid_symbols[DEFINITION_START] &&
-            (s->state & STATE_DEFINITION_FENCE)) {
-            lexer->result_symbol = DEFINITION_START;
-            return true;
+        if (s->state & STATE_DEFINITION_FENCE) {
+            TokenType start = (s->state & STATE_FUNCTION_FENCE)
+                                  ? FUNCTION_START
+                                  : DEFINITION_START;
+            if (valid_symbols[start]) {
+                lexer->result_symbol = start;
+                return true;
+            }
         }
         // Parse any preceeding whitespace and remember its length. This makes a
         // lot of parsing quite a bit easier.

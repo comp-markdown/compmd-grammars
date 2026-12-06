@@ -15,7 +15,7 @@ export const COMPONENT_LINES = [
 export type ComponentLine = (typeof COMPONENT_LINES)[number];
 
 /** Block nodes other than component lines. */
-export const OTHER_BLOCKS = ["Frontmatter", "MathBlock", "ComponentDefinition"] as const;
+export const OTHER_BLOCKS = ["Frontmatter", "MathBlock", "ComponentDefinition", "FunctionDefinition"] as const;
 
 /** Inline and part nodes: the pieces of a component line, an inline component, an interpolation, a wiki link, math. */
 export const PARTS = [
@@ -47,6 +47,8 @@ export const PARTS = [
   "DefinitionSignature",
   "DefinitionSeparator",
   "DefinitionBody",
+  "FunctionName",
+  "FunctionBody",
   "Interpolation",
   "InterpolationMark",
   "InterpolationExpression",
@@ -110,4 +112,5 @@ export const COMPMD_NODES: ReadonlySet<string> = new Set<string>([
   "Interpolation",
   "Frontmatter",
   "ComponentDefinition",
+  "FunctionDefinition",
 ]);

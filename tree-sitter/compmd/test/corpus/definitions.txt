@@ -71,6 +71,75 @@ params:
       (fenced_code_block_delimiter))))
 
 ================================================================================
+A function definition: its signature, `---` and its body, CEL (spec §7.9)
+================================================================================
+
+```compmd function=slug
+params:
+  title: string
+returns: string
+---
+title.lowerAscii().replace(" ", "-")
+```
+
+--------------------------------------------------------------------------------
+
+(document
+  (section
+    (fenced_code_block
+      (fenced_code_block_delimiter)
+      (info_string
+        (language)
+        (param
+          (param_key
+            (param_name))
+          (bare_value)))
+      (block_continuation)
+      (function_definition
+        (definition_signature
+          (block_continuation)
+          (block_continuation)
+          (block_continuation))
+        (definition_separator)
+        (block_continuation)
+        (function_body
+          (block_continuation)))
+      (fenced_code_block_delimiter))))
+
+================================================================================
+A function's signature fence: its signature alone (spec §7.9)
+================================================================================
+
+```compmd function=encodeUriComponent signature
+params:
+  text: string
+returns: string
+```
+
+--------------------------------------------------------------------------------
+
+(document
+  (section
+    (fenced_code_block
+      (fenced_code_block_delimiter)
+      (info_string
+        (language)
+        (param
+          (param_key
+            (param_name))
+          (bare_value))
+        (param
+          (param_key
+            (param_name))))
+      (block_continuation)
+      (function_definition
+        (definition_signature
+          (block_continuation)
+          (block_continuation)
+          (block_continuation)))
+      (fenced_code_block_delimiter))))
+
+================================================================================
 An example and a renderer's block are code (spec §7.7, §7.8)
 ================================================================================
 

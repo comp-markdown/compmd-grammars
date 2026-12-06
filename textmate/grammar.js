@@ -213,38 +213,53 @@ const math = {
   name: scope("math"),
 };
 
-/** A fence's info string after `compmd`: `component=name`, a param list and flags (spec §7.1, §7.8). */
+/** A fence's info string after `compmd`: `component=name` or `function=name`, a param list and flags (spec §7.1, §7.8, §7.9). */
 const info = {
   patterns: [
     { match: `(component)(=)${name}`, captures: captures({ 1: "param-key", 2: "param-operator", 3: "component-name" }) },
+    { match: `(function)(=)${name}`, captures: captures({ 1: "param-key", 2: "param-operator", 3: "function-name" }) },
     { include: "#params" },
     { include: "#param" },
   ],
 };
 
-/** A component definition, ```` ```compmd component=name ````: its signature (YAML), `---`, then its body, CompMD (spec §7.1, §7.2). */
-const definition = {
-  begin: `${fence}(compmd)(?=[ \\t])(.*\\bcomponent=.*)$`,
-  end: fenceEnd,
-  name: "meta.definition.compmd",
-  beginCaptures: { 2: { name: "punctuation.definition.fence.compmd" }, 3: { name: "fenced_code.block.language.compmd" }, 4: { patterns: [{ include: "#info" }] } },
-  endCaptures: { 2: { name: "punctuation.definition.fence.compmd" } },
-  patterns: [
-    {
-      begin: `(?:^|\\G)[ \\t]*(---)[ \\t]*$`,
-      end: anyFenceAhead,
-      beginCaptures: captures({ 1: "definition-separator" }),
-      name: "meta.definition.body.compmd",
-      patterns: [{ include: "$self" }],
-    },
-    {
-      begin: "(?:^|\\G)(?![ \\t]*(?:---|`{3,}|~{3,})[ \\t]*$)",
-      end: "(?=(?:^|\\G)[ \\t]*(?:---|`{3,}|~{3,})[ \\t]*$)",
-      contentName: "meta.embedded.block.yaml",
-      patterns: [{ include: "source.yaml" }],
-    },
-  ],
+/** A definition's signature, YAML, up to its `---` or its closing fence (spec §7.3). */
+const signature = {
+  begin: "(?:^|\\G)(?![ \\t]*(?:---|`{3,}|~{3,})[ \\t]*$)",
+  end: "(?=(?:^|\\G)[ \\t]*(?:---|`{3,}|~{3,})[ \\t]*$)",
+  contentName: "meta.embedded.block.yaml",
+  patterns: [{ include: "source.yaml" }],
 };
+
+/** A definition fence whose info string names `kind=…`: its signature, `---`, then its body, as `body` reads it. */
+function definitionOf(kind, name, body) {
+  return {
+    begin: `${fence}(compmd)(?=[ \\t])(.*\\b${kind}=.*)$`,
+    end: fenceEnd,
+    name,
+    beginCaptures: { 2: { name: "punctuation.definition.fence.compmd" }, 3: { name: "fenced_code.block.language.compmd" }, 4: { patterns: [{ include: "#info" }] } },
+    endCaptures: { 2: { name: "punctuation.definition.fence.compmd" } },
+    patterns: [
+      {
+        begin: `(?:^|\\G)[ \\t]*(---)[ \\t]*$`,
+        end: anyFenceAhead,
+        beginCaptures: captures({ 1: "definition-separator" }),
+        ...body,
+      },
+      signature,
+    ],
+  };
+}
+
+/** A component definition, ```` ```compmd component=name ````: its signature (YAML), `---`, then its body, CompMD (spec §7.1, §7.2). */
+const definition = definitionOf("component", "meta.definition.compmd", { name: "meta.definition.body.compmd", patterns: [{ include: "$self" }] });
+
+/** A function definition, ```` ```compmd function=name ````: its signature (YAML), `---`, then its body, CEL (spec §7.9). */
+const functionDefinition = definitionOf("function", "meta.definition.function.compmd", {
+  name: "meta.definition.body.function.compmd",
+  contentName: "source.cel",
+  patterns: [{ include: "#cel" }],
+});
 
 /** A ```` ```compmd ```` example: CompMD again, with its info string's params (spec §7.8). */
 const example = {
@@ -288,6 +303,7 @@ export function compmdGrammar() {
       [`L:${SCOPE} ${notText} -string -meta.params.compmd -meta.expression.compmd`]: {
         patterns: [
           { include: "#definition" },
+          { include: "#function-definition" },
           { include: "#example" },
           { include: "#component-lines" },
           { include: "#inline-component" },
@@ -302,6 +318,7 @@ export function compmdGrammar() {
       "toml-frontmatter": tomlFrontmatter,
       "yaml-frontmatter-key": yamlFrontmatterKey,
       definition,
+      "function-definition": functionDefinition,
       example,
       info,
       "component-lines": componentLines,

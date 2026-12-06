@@ -158,6 +158,15 @@
   (#eq? @_key "component")
   (#set! priority 101))
 
+; A function's name, `slug` of `function=slug` (spec §7.9), the same way.
+((info_string
+  (param
+    key: (param_key
+      name: (param_name) @_key)
+    value: (bare_value) @function))
+  (#eq? @_key "function")
+  (#set! priority 101))
+
 (bare_value) @string.special
 
 (expression
