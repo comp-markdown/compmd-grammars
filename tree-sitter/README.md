@@ -61,6 +61,10 @@ The scanners (`compmd/src/scanner.c`, `compmd-inline/src/scanner.c`) are tree-si
 and tokens marked by the spec's sections; [`common/params.h`](common/params.h) checks a param list ahead for both.
 The generated parsers are committed, as editors build from them.
 
+**The parsers' ABI.** `pnpm run generate` generates them at tree-sitter's ABI 14, not the CLI's default, 15: an Emacs
+linked with tree-sitter 0.22 to 0.24, as Debian 13's Emacs 30.1 is, loads ABI 14 at most, and Neovim, Helix and Zed
+load 14 as well. `abi_test.js` fails when a parser is at another ABI.
+
 ## License
 
 Apache License 2.0, after 0.2.0 (0.2.0 and earlier are under MIT). The scanners and grammars build on tree-sitter-markdown (MIT): [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) has its notice.
